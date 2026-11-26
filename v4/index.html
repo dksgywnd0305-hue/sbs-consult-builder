@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>상담자료 빌더 · 게임 · 웹툰 · 웹소설</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Oxanium:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 멘토가 직접 채우며 공부하는 작업대. 차분하고 실무적.
+   IDEA: 왼쪽 입력 8단계가 오른쪽 "페이지 지도"의 칸을 하나씩 채운다.
+   PICTURE: 페이지 지도(14~15장 썸네일 목록)와 능력치 레이더, 출력 미리보기.
+   COLOUR/TYPE: 흰 작업면 + 코발트, 경고 주황. Noto Sans KR, 숫자 Oxanium.
+   LAYOUT: 입력 / 점검 2단, 1040px 아래 세로로 쌓임. */
+:root{color-scheme:light dark;--bg:light-dark(#F4F5F8,#0F1115);--card:light-dark(#fff,#171A21);--ink:light-dark(#14161B,#E9EBF0);--mut:light-dark(#596070,#9AA2B1);--line:light-dark(#DCE0E7,#2A2F3A);--acc:light-dark(#2448E8,#8A9DFF);--acc-soft:light-dark(#E9EDFF,#1E2546);--warn:light-dark(#A84A08,#F2A866);--warn-soft:light-dark(#FFF3E6,#2E2216);--ok:light-dark(#1A7240,#6FDB98);--ok-soft:light-dark(#E7F6EC,#16291D);--cell:light-dark(#F7F8FA,#13161C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.2}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px max(3vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:18px;font-weight:900}.sp{flex:1}
+.meter{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}.meter b{color:var(--ink)}
+.bar{width:110px;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.btn{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0F1115)}.btn.sm{min-height:34px;font-size:13px;padding:0 10px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{display:flex;flex-wrap:wrap;gap:22px;padding:22px max(3vw,16px) 80px;max-width:1560px;margin:0 auto;align-items:flex-start}
+.main{flex:999 1 680px;display:flex;flex-direction:column;gap:18px}
+.side{flex:1 1 320px;max-width:400px;display:flex;flex-direction:column;gap:14px}
+@media(min-width:1040px){.side{position:sticky;top:66px;max-height:calc(100vh - 80px);overflow:auto}}
+@media(max-width:1039px){.side{max-width:none}}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.sec>header{display:flex;gap:10px;align-items:baseline;margin-bottom:14px;flex-wrap:wrap}
+.sec h2{font-size:19px;font-weight:900}
+.num{font-family:'Oxanium',sans-serif;font-weight:700;color:var(--acc);font-size:15px}
+.pg{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
+.hint,.note{font-size:13px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--mut)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
+textarea{resize:vertical;min-height:60px}
+.box{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.box .t{font-size:13px;font-weight:700;color:var(--acc)}
+.ch{font-size:11.5px;font-weight:700;background:#F2A33A;color:#0B0D12;border-radius:10px;padding:2px 9px;align-self:center}
+.sub{font-size:15px;font-weight:900;margin:16px 0 8px;display:flex;gap:8px;align-items:center}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2 button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 22px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#0F1115)}
+.axis{display:grid;grid-template-columns:140px minmax(0,1fr) 80px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.axis:last-child{border-bottom:0}.axis .nm{font-weight:700;font-size:15px}.axis .tg{font-size:12.5px;color:var(--mut);text-align:right}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.seg button{font:inherit;font-size:13.5px;min-height:38px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0F1115);font-weight:700}
+.seg button.goal{box-shadow:inset 0 -3px 0 var(--warn)}
+@media(max-width:600px){.axis{grid-template-columns:1fr}.axis .tg{text-align:left}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.q{font-size:14.5px;font-weight:800;color:var(--ink)}.qs{font-size:12.5px;color:var(--mut);margin-top:-2px}.exh{font-size:12.5px;color:var(--mut);background:var(--bg,#F6F7F9);border-radius:7px;padding:6px 9px;line-height:1.5}.exh b{color:var(--acc);font-weight:700;margin-right:4px}.chip.sm{min-height:28px;font-size:12.5px;padding:0 10px}.imgrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.imgth{width:72px;height:48px;border-radius:6px;background:#0B0D12 center/cover no-repeat;border:1px solid var(--line)}.consent{font-size:12px;color:var(--warn)}
+.chip{font:inherit;font-size:13px;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.cgt{font-size:12.5px;font-weight:700;color:var(--mut);margin:8px 0 4px}
+.gwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.gt{display:grid;min-width:max-content}
+.grow2{display:grid;grid-template-columns:150px auto;border-bottom:1px solid var(--line)}.grow2:last-child{border-bottom:0}
+.glab{position:sticky;left:0;z-index:3;background:var(--card);border-right:1px solid var(--line);padding:8px 10px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.gcells{display:grid;grid-auto-rows:50px;touch-action:none;user-select:none;-webkit-user-select:none}
+.gc{grid-row:1;border-right:1px solid var(--line);background:var(--cell);cursor:crosshair}.gc.y{border-right:2px solid var(--mut)}
+.gc.sel{background:var(--acc-soft);box-shadow:inset 0 0 0 2px var(--acc)}
+.ghead .gc{background:var(--card);cursor:default;display:flex;align-items:center;justify-content:center;font-family:'Oxanium',sans-serif;font-size:12px;color:var(--mut)}
+.ghead .gcells{grid-auto-rows:28px}
+.gseg{grid-row:1;z-index:2;margin:6px 2px;border-radius:6px;color:#fff;font-size:12.5px;font-weight:700;padding:4px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;border:0;font-family:inherit;text-align:left;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.gseg small{font-weight:500;opacity:.85;font-size:11px}.gseg.on{outline:3px solid var(--ink);outline-offset:1px}
+.ed{border:1px solid var(--acc);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--acc-soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.slot{min-height:64px;border:2px dashed var(--line);border-radius:8px;padding:8px;font-size:13px;display:flex;flex-direction:column;gap:2px;justify-content:center;background:var(--cell)}
+.slot.full{border-style:solid;border-color:var(--acc);background:var(--acc-soft)}
+.slot.over{border-color:var(--acc)}
+.blk{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--card);cursor:grab;display:flex;flex-direction:column;gap:2px}
+.blk.used{opacity:.4}
+.blk b,.slot b{font-size:13.5px}
+.fixed{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--cell);display:flex;gap:12px;align-items:center}
+.fixed img{width:84px;height:56px;object-fit:cover;border-radius:6px;flex:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.panel h3{font-size:15px;font-weight:900}
+.fig svg{width:100%;height:auto;display:block}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}.leg span{display:flex;gap:6px;align-items:center}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
+.map{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.map li{display:grid;grid-template-columns:28px minmax(0,1fr) 22px;gap:6px;font-size:13.5px;align-items:center;padding:4px 6px;border-radius:6px}
+.map li .n{font-family:'Oxanium',sans-serif;color:var(--mut);font-size:12px}
+.map li.no{background:var(--warn-soft)}.map li.no .s{color:var(--warn)}.map li.ok .s{color:var(--ok)}
+.map li .d{grid-column:2/4;font-size:12px;color:var(--warn)}
+.map li .tagf{font-size:10.5px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:80}.toast.on{opacity:1}
+.ov{position:fixed;inset:0;z-index:60;background:#05070A;overflow:auto;display:none;padding:14px max(2vw,10px) 40px}.ov.on{display:block}
+.ovbar{max-width:1280px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;color:#E8EAF0;gap:10px;flex-wrap:wrap;position:sticky;top:0;background:#05070A;padding:6px 0;z-index:2}
+.pv{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.sframe{width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:6px;position:relative}
+.sframe>.slide{position:absolute;left:0;top:0;transform-origin:0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.busy{position:fixed;inset:0;z-index:90;background:rgba(5,7,10,.72);display:none;align-items:center;justify-content:center;padding:16px}.busy.on{display:flex}
+.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;max-height:62vh;overflow:auto;padding:2px;width:100%}.pk{position:relative;cursor:pointer;border:2px solid var(--acc);border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:6px;background:var(--bg,#fff)}.pk.off{border-color:var(--line);opacity:.45}.pk input{position:absolute;left:12px;top:12px;width:20px;height:20px;z-index:2;accent-color:var(--acc)}.pkf{width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;border-radius:5px;background:#0B0D12}.pkf .slide{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}.pk span{font-size:13px;font-weight:700}
+.busybox{background:var(--card);border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:12px;align-items:center;min-width:280px}
+#cap{position:fixed;left:0;top:0;width:1280px;z-index:-5;pointer-events:none}
+body.viewer .top,body.viewer .wrap{display:none}body.viewer{background:#05070A}
+#viewer{padding:12px max(2vw,8px) 40px}.vbar{max-width:1280px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;color:#E8EAF0;gap:10px;flex-wrap:wrap}
+/* 인쇄용 밝은 테마 */
+.slide.lt{background-color:#fff!important;background-image:linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px)!important;color:#1A1D24!important}
+.lt h1,.lt .big,.lt b{color:#14161B!important}
+.lt .card,.lt .pcard,.lt .ycard,.lt .srow{background:#F6F7F9!important;border-color:#DDE1E7!important}
+.lt .warm,.lt .bar2{background:#FFF6E8!important;border-color:#F0C98A!important}
+.lt .bar2.cool{background:#F6F7F9!important;border-color:#DDE1E7!important}
+.lt .band{background:#EAF8FB!important;border-color:#9ED9E3!important}
+.lt .mu,.lt .mu2,.lt .note,.lt .hd,.lt .ft,.lt .mh{color:#5A6170!important}
+.lt .am{color:#B05E00!important}.lt .cy{color:#0A7389!important}
+.lt .why{color:#7A4A0A!important;border-color:#B05E00!important}
+.lt .ft,.lt .mrow,.lt .phase,.lt .stats4{border-color:#DDE1E7!important}
+.lt .ph{border-color:#C9CFD8!important;color:#7D8696!important}
+.lt .ghost{color:rgba(0,0,0,.05)!important}
+.lt [style*="color:#F4F5F8"],.lt [style*="color:#D5DAE3"],.lt [style*="color:#E8EAF0"]{color:#14161B!important}
+.lt [style*="color:#F2C27A"],.lt [style*="color:#D9C7A8"]{color:#7A4A0A!important}
+.lt [style*="color:#AEB6C4"],.lt [style*="color:#C9CFDA"]{color:#4B5363!important}
+.lt [style*="background:#131720"],.lt [style*="background:#1B2333"],.lt [style*="background:#0F131B"]{background:#F6F7F9!important}
+.lt [style*="background:#2A3140"]{background:#E3E6EB!important;color:#3A4150!important}
+.lt [style*="background:#0F3A44"]{background:#DDF3F7!important;color:#0A7389!important}
+.lt [style*="border-top:1px solid #1C2230"]{border-color:#E6E9EE!important}
+.lt .pb,.lt .pb b{color:#fff!important}
+.lt [style*="background:#0BC4E0"] b,.lt [style*="background:#0BC4E0"]{color:#0B0D12!important}
+/* ===== 출력 슬라이드 (v3 디자인) ===== */
+.slide{word-break:keep-all;overflow-wrap:break-word;width:1280px;height:720px;overflow:hidden;background:#0B0D12;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:40px 40px;color:#E8EAF0;font-family:'Noto Sans KR',sans-serif;padding:38px 60px 28px;display:flex;flex-direction:column;gap:20px;line-height:1.5}
+.slide *{box-sizing:border-box}
+.slide .cover{display:flex;flex-direction:column;height:100%;gap:20px}
+.slide .en{font-family:'Oxanium',sans-serif;letter-spacing:.08em}.slide .am{color:#F2A33A}.slide .cy{color:#4FD1E8}
+.slide .hd{display:flex;justify-content:space-between;font-size:13px;color:#9AA3B2}.slide .hd .am{font-weight:700}
+.slide .tt{display:flex;flex-direction:column;gap:6px}.slide .ey{font-size:14px;font-weight:700;display:flex;gap:10px;align-items:center}
+.slide h1{margin:0;font-size:32px;font-weight:900;letter-spacing:-.02em;color:#F4F5F8}
+.slide .big{font-size:72px;line-height:1.14;font-weight:900;letter-spacing:-.035em;color:#F4F5F8;white-space:pre-line}
+.slide .mu{color:#AEB6C4;font-size:15px;line-height:1.6}.slide .mu2{color:#7D8696;font-size:13px}.slide .small{font-size:13.5px}
+.slide .card{background:#131720;border:1px solid #262C38;border-radius:6px;padding:16px 18px}
+.slide .warm{background:#1A1408;border-color:#5A3E12}
+.slide .hud{position:relative}.slide .hud:before,.slide .hud:after{content:"";position:absolute;width:14px;height:14px;border:0 solid #F2A33A}
+.slide .hud:before{top:-1px;left:-1px;border-width:2px 0 0 2px}.slide .hud:after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.slide .g2b{display:grid;grid-template-columns:1fr 1fr;gap:14px;grid-auto-rows:1fr}
+.slide .numx{font-family:'Oxanium',sans-serif;font-size:34px;font-weight:700;color:#F2A33A}
+.slide .note{font-size:12px;color:#7D8696}
+.slide .ft{margin-top:auto;display:flex;justify-content:space-between;font-size:11.5px;color:#7D8696;border-top:1px solid #222836;padding-top:10px}
+.slide .fx{font-family:'Noto Sans KR';font-size:11px;letter-spacing:0;color:#C9CFDA;border:1px solid #6B7385;border-radius:4px;padding:2px 7px;font-weight:700}
+.slide .bar2{background:#1A1408;border:1px solid #5A3E12;border-radius:6px;padding:13px 18px;display:flex;gap:14px;align-items:center;font-size:15px}
+.slide .bar2.cool{background:#131720;border-color:#262C38}
+.slide .srow{flex:1;display:grid;grid-template-columns:1fr 50px 20px 50px;gap:6px;align-items:center;background:#131720;border:1px solid #262C38;border-radius:6px;padding:6px 14px;font-size:15.5px}
+.slide .leg2{display:flex;gap:16px;font-size:12.5px;color:#AEB6C4;flex-wrap:wrap}.slide .leg2 span{display:flex;gap:6px;align-items:center}.slide .leg2 i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.slide .ycard{flex:1;display:flex;flex-direction:column;gap:6px;background:#0F131B;border:1px solid #222836;border-radius:6px;padding:12px 14px}
+.slide .yr{flex:1;display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.slide .mh{font-family:'Oxanium',sans-serif;font-size:11.5px;color:#7D8696;text-align:center}
+.slide .pb{border-radius:4px;color:#fff;font-size:15px;font-weight:700;padding:8px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;min-height:44px}
+.slide .mk{font-size:12px;color:#F2A33A;font-weight:700;padding:2px 4px;white-space:nowrap;display:flex;align-items:center}
+.slide .phases{display:flex;flex-direction:column;justify-content:space-between}
+.slide .phase{flex:1;display:grid;grid-template-columns:130px 1fr;gap:16px;padding:9px 0;border-top:1px solid #222836;align-items:center}
+.slide .why{font-size:15px;color:#F2C27A;border-left:2px solid #F2A33A;padding-left:10px;margin-top:5px}
+.slide .ph{border:1px dashed #3A4254;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;color:#7D8696;font-size:14px;line-height:1.6;min-height:120px}
+.slide .mrow{flex:1;display:grid;grid-template-columns:90px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid #222836;font-size:15.5px;align-items:center}
+.slide .bd{flex:1;display:flex;flex-direction:column;gap:16px;min-height:0}
+.slide .grow{flex:1;min-height:0}
+.slide .pcard{background:#131720;border:1px solid #262C38;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.slide .pimg{flex:1;min-height:90px;background:#fff;overflow:hidden}.slide .pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.slide .ptx{padding:10px 14px;display:flex;flex-direction:column;gap:3px}.slide .ptx b{font-size:16px}
+.slide .band{display:flex;gap:24px;align-items:center;background:#0F1A22;border:1px solid #1E5A66;border-radius:8px;padding:12px 20px}
+.slide .chp{font-size:13px;border:1px solid #3A4254;border-radius:14px;padding:5px 12px;color:#D5DAE3}
+.slide .ghost{position:absolute;right:10px;top:-6px;font-family:Oxanium;font-size:70px;font-weight:700;color:rgba(255,255,255,.05)}
+.slide .stats4{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #262C38;border-bottom:1px solid #262C38}
+.slide .stats4>div{padding:12px;text-align:center}
+
+/* ===== v4 슬라이드 편집 ===== */
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mode button{font:inherit;font-weight:800;font-size:14px;min-height:40px;padding:0 16px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+body.deck .wrap{display:none}
+#deckView{padding:16px max(2vw,12px) 60px;max-width:1720px;margin:0 auto}
+.dv{display:grid;grid-template-columns:310px minmax(0,1fr);gap:18px;align-items:start}
+.dlist .btn{white-space:nowrap}
+.dlist{position:sticky;top:66px;max-height:calc(100vh - 80px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+@media(max-width:900px){.dv{grid-template-columns:1fr}.dlist{position:static;max-height:none}}
+#dItems{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.di{display:grid;grid-template-columns:16px 112px minmax(0,1fr);gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer}
+.di.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.di.off .th,.di.off .nm{opacity:.4}
+.di.db{box-shadow:0 -3px 0 var(--acc)}.di.da{box-shadow:0 3px 0 var(--acc)}
+.di .hd2{cursor:grab;color:var(--mut);font-size:13px;letter-spacing:-3px;user-select:none}
+.di .th{width:112px;aspect-ratio:16/9;overflow:hidden;position:relative;border-radius:4px;background:#0B0D12}
+.di .th .slide{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(.0875);pointer-events:none}
+.thx{display:flex;align-items:center;justify-content:center;text-align:center;height:100%;color:#7D8696;font-size:10.5px;line-height:1.4;background:#0B0D12}
+.di .nm{font-size:13px;font-weight:700;line-height:1.3}
+.di .st{font-size:11.5px;color:var(--ok)}.di .st.w{color:var(--warn)}
+.tagf{font-size:10.5px;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-weight:500}
+.dmain{display:flex;flex-direction:column;gap:12px;min-width:0}
+.dtool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.dtool .nm{font-weight:900;font-size:16px;margin-right:4px}
+.btn:disabled{opacity:.4;cursor:default}
+#cv{border-radius:8px;box-shadow:0 2px 18px rgba(0,0,0,.28);background:#0B0D12}
+#cv .slide{cursor:text}
+#cv [data-cs]:hover,#cv [data-csimg]:hover,#cv .hov{outline:2px dashed #4FD1E8;outline-offset:3px;border-radius:2px}
+#cv .hov.lk{outline-color:#6B7385;cursor:not-allowed}
+#cv [data-csimg]{cursor:pointer}
+#cv .ovd{text-decoration:underline 2px #F2A33A;text-underline-offset:4px}
+.pop{position:fixed;z-index:85;width:min(440px,92vw);background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:12px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.32);display:flex;flex-direction:column;gap:8px}
+.pop[hidden]{display:none}
+.wbox{border:1px solid var(--warn);background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:13.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.addgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.addc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;background:var(--bg);cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.addc:hover{border-color:var(--acc)}.addc b{font-size:14px}.addc span{font-size:12px;color:var(--mut);font-weight:400}
+.map li[data-mid]{cursor:pointer}.map li[data-mid]:hover{outline:1px solid var(--acc)}
+.slide .gr{color:#6FDB98}.lt .gr{color:#1A7240!important}
+.lt .imgsl{background-color:#fff!important}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>상담자료 빌더</h1>
+  <div class="mode" role="group" aria-label="화면"><button type="button" data-mode="form" aria-pressed="true">① 내용 입력</button><button type="button" data-mode="deck" aria-pressed="false">② 슬라이드 편집</button></div>
+  <div class="meter" aria-live="polite"><span>완성</span><div class="bar"><i id="mbar" style="width:0"></i></div><b id="mtxt">0 / 0</b></div>
+  <div class="sp"></div>
+  <button class="btn" id="bHelp" type="button">사용법</button>
+  <button class="btn" id="exB" type="button">예시 채우기</button>
+  <button class="btn" id="bClear" type="button">비우기</button>
+  <button class="btn" id="bPrev" type="button">미리보기</button>
+  <button class="btn pri" id="bPrint" type="button">출력 (인쇄용)</button>
+  <button class="btn pri" id="bPdf" type="button">PDF 파일</button>
+  <button class="btn pri" id="bLink" type="button">링크</button>
+</div>
+
+<div class="wrap">
+<main class="main">
+  <section class="sec">
+    <header><span class="ch">IB</span><span class="num">STEP 1</span><h2>상담 유형 · 학생 정보</h2><span class="pg">01 표지</span></header>
+    <div class="row" style="margin-bottom:10px;align-items:center"><div class="seg2" role="group" aria-label="학과"><button type="button" data-major="game">게임</button><button type="button" data-major="webtoon">웹툰</button><button type="button" data-major="novel">웹소설</button></div><div class="seg2" role="group" aria-label="상담 유형"><button type="button" data-type="ipsi">진학 (입시)</button><button type="button" data-type="job">취업</button></div><span class="hint" id="typeHint">학과 × 유형마다 작성 중인 내용이 따로 저장됩니다 · 바꿔도 지워지지 않습니다</span></div>
+    <div class="grid3">
+      <label>학생 이름<input data-k="info.name" placeholder="이준호"></label>
+      <label>부르는 이름 (자료 속 호칭)<input data-k="info.call" placeholder="준호"></label>
+      <label>담당 멘토<input data-k="info.mentor" placeholder="한서준"></label>
+      <label>상담일<input type="date" data-k="info.date"></label>
+      <label>개강월<input type="month" data-k="info.start"></label>
+      <label id="clsLab">반 · 목표 (표지)<input data-k="info.cls" placeholder="3D 캐릭터 모델러"></label><div id="coverImg" style="align-self:end"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header><span class="ch">IB</span><span class="num">STEP 2</span><h2>상대방 이야기</h2><span class="pg">02 상담 정리 · 03 강점</span><span class="hint">상담하면서 아래 질문을 그대로 물어보고, 학생이 한 말을 적으세요 · 부족한 점은 여기서 꺼내지 않습니다</span></header>
+    <div class="grid2" id="sumGrid"></div>
+    <div class="box" style="margin-top:12px"><div class="q">“왜 지금 배우려고 해요? 이유 세 가지만 말해 줄래요?”</div><div class="qs">→ 02 상담 정리 맨 아래 띠 · 번호를 붙여 한 줄로</div><input aria-label="배우려는 이유" data-k="sum.why" placeholder="① ___ ② ___ ③ ___"><div class="exh" id="exWhy"></div></div>
+    <div class="sub">강점 2개 <span class="hint" style="font-weight:400">— 상담 중 학생이 가장 신나서 말한 것 · 꾸준히 해 온 것</span></div>
+    <div class="grid2" id="strGrid"></div>
+    <div class="box" style="margin-top:12px"><div class="q">멘토 한마디 — 상담을 마치며 이 학생에게 꼭 해 주고 싶은 말</div><div class="qs">→ 03 강점 맨 아래 · “상담에서 ○○님이 가장 오래 이야기한 건 ___였습니다. ___” 틀로 쓰면 쉽습니다</div><input aria-label="멘토 한마디" data-k="ib.note" placeholder="상담에서 ○○님이 가장 오래 이야기한 건 ___였습니다. 이 ___이 버티는 힘이 됩니다."><div class="exh" id="exNote"></div></div>
+  </section>
+
+  <section class="sec">
+    <header><span class="ch">학원소개</span><span class="num">STEP 3</span><h2>학원 시스템 (고정값)</h2><span class="pg" id="fxPages"></span></header>
+    <div class="hint" style="margin-bottom:10px">학원 소개 장은 기본 문구가 들어 있습니다 · 여기서는 ‘이 학생은 이렇게’만 쓰고, 문구를 바꾸려면 ② 슬라이드 편집에서 글자를 누르세요 (수치는 잠겨 있음)</div>
+    <div id="fxBox"></div>
+  </section>
+
+  <section class="sec">
+    <header><span class="ch">컨설팅</span><span class="num">STEP 4</span><h2>과정 · 현재 능력치 · 채울 것</h2><span class="pg">09 능력치 · 10 채울 것</span></header>
+    <div id="deptRow"></div>
+    <div id="courseGroups"></div>
+    <div class="sub">현재 능력치 <span class="hint" id="axNote"></span></div>
+    <div id="axes"></div>
+    <div class="sub">채울 것 3개 <span class="hint">해결 단계는 STEP 5 과정표에서 고릅니다</span></div>
+    <div class="grid3" id="fillGrid"></div>
+  </section>
+
+  <section class="sec" id="secG">
+    <header><span class="ch">컨설팅</span><span class="num">STEP 5</span><h2>과정표 짜기</h2><span class="pg">11 과정표 · 12 단계별 설명</span><span class="hint">과정 줄 위를 끌어서 개월을 칠하고, 칠한 단계를 눌러 내용을 쓰세요</span></header>
+    <div class="row" style="align-items:center;margin-bottom:10px">
+      <b style="font-size:14px">총 기간</b>
+      <button class="btn sm" type="button" id="dMinus" aria-label="1개월 줄이기">−</button>
+      <b id="durTxt" style="font-family:Oxanium,sans-serif;font-size:17px;min-width:80px;text-align:center">12개월</b>
+      <button class="btn sm" type="button" id="dPlus" aria-label="1개월 늘리기">+</button>
+      <button class="btn sm" type="button" data-dur="6">6개월</button><button class="btn sm" type="button" data-dur="12">1년</button><button class="btn sm" type="button" data-dur="18">1년 6개월</button><button class="btn sm" type="button" data-dur="24">2년</button>
+    </div>
+    <div class="gwrap"><div class="gt" id="gantt"></div></div>
+    <div id="editor" style="margin-top:12px"></div>
+    <div class="sub">주요 일정 표시 (최대 3개)</div>
+    <div class="grid3" id="markGrid"></div>
+    <div class="row" style="margin-top:12px;align-items:center"><select id="tplSel" aria-label="내 템플릿 불러오기" style="width:auto;max-width:240px;min-height:36px;font-size:14px"><option value="">내 템플릿 불러오기…</option></select><button class="btn sm" type="button" id="tplSave">과정표를 템플릿으로 저장</button><span class="note">불러오면 ‘필요한 이유’는 비워집니다</span></div>
+  </section>
+
+  <section class="sec">
+    <header><span class="ch">시간표 체크</span><span class="num">STEP 6</span><h2>일주일 시간표</h2><span class="pg">13 시간표 체크</span><span class="hint">학교·직장·수업·과제 블록을 넣으면 주간 시간이 자동 계산됩니다</span></header>
+    <div id="ttGrid" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button class="btn sm" type="button" id="ttAdd" style="margin-top:8px">+ 블록 추가</button>
+    <div class="sub">반 선택 체크 (3개)</div>
+    <div id="optGrid" style="display:flex;flex-direction:column;gap:8px"></div>
+    <label style="margin-top:12px" id="ttNoteLab">바쁜 시기 조정 (시간표 오른쪽 하단)<input data-k="tt.note" placeholder="야근·마감 주간에는 평일 수업을 녹화 강의로 대체하고, 주말 과제로 진도를 맞춥니다."></label>
+  </section>
+
+  <section class="sec">
+    <header><span class="ch">메이드</span><span class="num">STEP 7</span><h2>공부 방식 · 결과물</h2><span class="pg">14 이렇게 공부합니다 · 15 이렇게 나옵니다</span></header>
+    <div class="box" style="margin-bottom:10px"><div class="t">14장은 자동으로 만들어집니다</div><div class="note">매주 순환(수업 → 실습 → 과제 → 피드백)은 고정 · 체크포인트는 STEP 5 과정표의 단계가 끝나는 달에서 자동으로 뽑힙니다</div></div>
+    <div class="box"><div class="q">이 학생은 공부를 어떻게 챙길까요? (한 줄)</div><div class="qs">→ 14 이렇게 공부합니다 맨 아래 · 문장 틀을 누르고 ___만 바꾸세요</div><div class="chips" id="studyTpl"></div><input aria-label="공부 방식 한 줄" data-k="study.for" placeholder="매주 ___을 담당 강사에게 피드백받고, ___개월 차까지 ___을 완성합니다."><div class="exh" id="exStudy"></div></div>
+    <div class="sub">결과물 3개 <span class="hint" style="font-weight:400">— 과정을 마칠 때 학생 손에 남는 작품 3개 · 아래 버튼을 누르면 빈 칸에 들어갑니다</span></div><div class="box" style="margin-bottom:10px"><div class="qs">과정표 단계에서 고르기</div><div class="chips" id="outFromSeg"></div><div class="qs" style="margin-top:6px">학과 추천 결과물</div><div class="chips" id="outPreset"></div><div class="consent">사진은 선택입니다 · 학생 작품은 본인(미성년자는 보호자) 동의를 받은 경우에만 넣어 주세요 · 링크로 보낼 때는 사진이 빠지고 PDF에는 들어갑니다</div></div>
+    <div class="grid3" id="outGrid"></div>
+    <div class="sub" id="goalLabel">지원 가능 직무</div>
+    <div class="chips" id="goalPreset" style="margin-bottom:8px"></div><div class="grid3" id="goalGrid"></div>
+  </section>
+
+  <section class="sec">
+    <header><span class="ch">부족부분 상담</span><span class="num">STEP 8</span><h2>FAQ · 다음 단계 · 표지 문구</h2><span class="pg">16 FAQ · 17 다음 단계 · 01 표지</span></header>
+    <div class="sub" style="margin-top:0">남은 걱정 FAQ 3개 <span class="hint">질문 목록에서 고르고 답을 이 학생에 맞게 고치세요</span></div>
+    <div id="faqGrid" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="sub">다음 단계 4개</div>
+    <div class="grid2"><label>다음 단계 페이지 제목<input data-k="nextTitle" placeholder="퇴근 후 첫 수업까지, 이렇게 준비해요"></label><label>멘토가 함께 챙기는 시점<input data-k="until" placeholder="첫 출근"></label></div>
+    <div class="grid2" id="nextGrid" style="margin-top:10px"></div>
+    <div class="sub">마지막으로 표지 헤드카피</div>
+    <div class="box" style="margin-bottom:12px"><div class="t">공식: 지금의 모습 하나 → 짧게 끊고 → 도착점(직업·숫자)</div><div class="note">예) 퇴근 후 두 시간이, / [3D 모델러]의 / 첫 경력이 되도록 · 7개월 실무 위에, / 다시 [원화가]로</div></div>
+    <div class="grid2">
+      <label>헤드카피 (줄바꿈 = 표지 줄바꿈, 강조는 [대괄호])<textarea data-k="copy" rows="3" placeholder="퇴근 후 두 시간이,&#10;[3D 모델러]의&#10;첫 경력이 되도록"></textarea></label>
+      <label>서브카피<textarea data-k="sub" rows="3" placeholder="준호님의 캐릭터가 게임 엔진 안에서 움직이는 날까지 — 12개월"></textarea></label>
+    </div>
+  </section>
+</main>
+
+<aside class="side">
+  <div class="panel"><h3>능력치 — 지금 · 과정 후 · 목표</h3><div class="fig" id="radar" role="img" aria-label="현재, 과정 후 예상, 목표 능력치 레이더"></div>
+  <div class="leg"><span><i class="sw" style="background:rgba(36,72,232,.35);border:1px solid var(--acc)"></i>지금</span><span><i class="sw" style="border:2px dashed var(--ok)"></i>과정 후</span><span><i class="sw" style="border:2px solid var(--warn)"></i>목표</span></div></div>
+  <div class="panel"><h3>페이지 지도 <span class="hint" id="pcount"></span></h3><ul class="map" id="map"></ul></div>
+  <div class="panel"><h3>내보내기</h3><div class="row"><button class="btn" id="bPrint2" type="button">출력 (인쇄용)</button><button class="btn" id="bPdf2" type="button">PDF 파일</button><button class="btn" id="bLink2" type="button">링크</button></div><div class="note"><b>출력</b> = 흰 배경 A4 가로 PDF (잉크 절약, 바로 인쇄) · <b>PDF 파일</b> = 화면용 16:9 다크 PDF (카톡 전송) · <b>링크</b> = 이 학생 자료만 보이는 주소. 작성 내용은 이 브라우저에 임시 저장됩니다.</div><div class="row"><button class="btn sm" id="bPrev2" type="button">미리보기</button><button class="btn sm" id="bJson" type="button">입력값 JSON 복사</button></div></div>
+</aside>
+</div>
+
+
+<div id="deckView" hidden>
+ <div class="dv">
+  <aside class="dlist" aria-label="장 목록">
+   <button class="btn pri" type="button" id="dAdd">+ 장 추가</button>
+   <div class="row" style="flex-wrap:nowrap"><select id="presetSel" aria-label="구성 불러오기" style="min-height:36px;font-size:14px"></select><button class="btn sm" type="button" id="presetLoad">적용</button><button class="btn sm" type="button" id="presetDel" hidden style="color:var(--warn)">지우기</button></div>
+   <div class="row" style="flex-wrap:nowrap"><input id="presetName" aria-label="구성 이름" placeholder="구성 이름 (예: 직장인 15분)" style="min-height:36px;font-size:14px"><button class="btn sm" type="button" id="presetSave">구성 저장</button></div>
+   <div class="note" id="dSum"></div>
+   <ol id="dItems"></ol>
+  </aside>
+  <section class="dmain" aria-label="슬라이드">
+   <div class="dtool" id="dTool"></div>
+   <div class="sframe" id="cv"></div>
+   <div class="note">글자를 누르면 이 학생 자료에서만 바로 고칠 수 있습니다 (밑줄 = 고친 글자) · 수치·실적·연락처는 잠겨 있습니다 · 학생 정보·과정표 같은 상담 내용은 ① 내용 입력에서 고치면 모든 장에 함께 반영됩니다</div>
+   <div id="dWarn" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+ </div>
+</div>
+<div class="pop" id="pop" hidden role="dialog" aria-label="글자 고치기"></div>
+<div class="busy" id="addBox" role="dialog" aria-modal="true" aria-label="장 추가"><div class="busybox" style="width:min(760px,94vw);align-items:stretch;gap:10px;max-height:90vh;overflow:auto">
+<div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:18px">장 추가</b><button class="btn" type="button" id="addClose">닫기</button></div>
+<div class="note">지금 고른 장 바로 뒤에 들어갑니다.</div>
+<div id="addBody" style="display:flex;flex-direction:column;gap:4px"></div></div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="출력 미리보기"><div class="ovbar"><b id="ovTitle">출력 미리보기</b><button class="btn" id="bClose" type="button">닫기</button></div><div class="pv" id="pv"></div></div>
+<div class="toast" id="toast"></div>
+<div class="busy" id="busy" role="status" aria-live="polite"><div class="busybox"><b id="busyT">PDF 만드는 중</b><div class="bar" style="width:220px"><i id="busyBar" style="width:0"></i></div><span class="note" id="busyN"></span></div></div>
+<div class="busy" id="helpBox" role="dialog" aria-modal="true" aria-label="사용법"><div class="busybox" style="max-width:640px;width:100%;align-items:stretch;max-height:90vh;overflow:auto;gap:10px">
+<b style="font-size:19px">상담자료 빌더 사용법</b>
+<div class="note" style="font-size:14px;line-height:1.65">
+<b style="color:var(--ink)">1. 학과 · 유형 고르기</b> — STEP 1에서 게임/웹툰/웹소설, 진학/취업을 고릅니다. 조합마다 작성 내용이 따로 저장됩니다.<br>
+<b style="color:var(--ink)">2. 상담하면서 채우기</b> — STEP 순서대로 학생 정보, 상담 정리, 강점, 능력치를 입력합니다. 회색 글씨는 예시이니 그대로 쓰지 마세요.<br>
+<b style="color:var(--ink)">3. 과정표는 직접 설계</b> — 과정을 고르고 칸을 끌어 단계를 만듭니다. 단계마다 이름 · 능력치 · 이유를 꼭 씁니다. (준비 20~30분 권장)<br>
+<b style="color:var(--ink)">4. ② 슬라이드 편집</b> — 넣을 장만 켜고, 끌어서 순서를 바꾸고, 글자를 눌러 고칩니다. <b>+ 장 추가</b>로 새 장(5종)이나 캔바 이미지 장을 넣을 수 있고, 자주 쓰는 구성은 저장해 두세요.<br>
+<b style="color:var(--ink)">5. 내보내기</b> — 켜 둔 장만 순서대로 나갑니다. <b>출력(인쇄용)</b> 흰 배경 PDF로 인쇄 · <b>PDF 파일</b> 화면용 어두운 디자인 · <b>링크</b> 학생에게 보낼 주소 (로그인 없이 열림 · 서버에 저장 안 됨)
+</div>
+<div style="font-size:13.5px;line-height:1.6;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:block"><b>알아 둘 것</b><br>· 작성 내용은 <b>지금 쓰는 컴퓨터의 이 브라우저</b>에만 자동 저장됩니다. 다른 컴퓨터나 폰에서는 이어지지 않습니다.<br>· 처음 써 보면 <b>예시 채우기</b>로 완성본을 먼저 보고, <b>비우기</b>(두 번 누름)로 지운 뒤 시작하세요.<br>· 칸마다 <b>회색 “예시”</b>가 있습니다. 막히면 예시를 보고 학생 말로 바꿔 쓰세요.<br>· 사진은 선택입니다. STEP 1 표지, STEP 7 결과물에서 넣을 수 있고, 학생 작품은 동의를 받은 경우에만 넣으세요.<br>· 견적·금액은 이 자료에 넣지 않습니다. 견적서는 따로 출력합니다.<br>· 링크에는 학생 상담 내용이 담깁니다. 학생·보호자에게만 보내 주세요.</div>
+<div class="row"><button class="btn pri" id="helpClose" type="button">시작하기</button></div></div></div>
+<div class="busy" id="linkBox" role="dialog" aria-modal="true" aria-label="링크"><div class="busybox" style="max-width:560px;align-items:stretch"><b style="font-size:17px">이 학생 자료 링크</b><input id="linkUrl" readonly aria-label="링크 주소"><div class="row"><button class="btn pri" id="linkCopy" type="button">링크 복사</button><button class="btn" id="linkClose" type="button">닫기</button></div><div class="note" id="linkNote"></div></div></div>
+<div id="viewer" hidden><div class="vbar"><b id="vTitle">상담자료</b><span class="note" id="vNote"></span><button class="btn pri" id="vPdf" type="button" hidden style="margin-left:auto">PDF로 저장</button></div><div class="pv" id="vpv"></div></div>
+<div id="cap" aria-hidden="true"></div>
+
+<script src="lib/html2canvas.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script>
+{
+const LV=['','입문','기초','보완','실무'];
+const COL=['#2448E8','#C2410C','#047857','#7E22CE','#A16207','#BE185D'];
+const BR='SBS아카데미게임&웹툰학원 광주점';
+const IPSI={name:'입시 성장 리포트',axes:['실기력','포트폴리오','창의성','면접','성실도'],target:[4,4,4,3,4]};
+const DEPTS={
+ plan:{name:'게임기획학과',axes:['게임 이해·분석','시스템 설계','레벨·콘텐츠 설계','밸런스·수치','기획서·커뮤니케이션','포트폴리오 설명력'],target:[4,4,4,3,4,3],courses:['게임기획 입문·종합','시스템기획','레벨디자인','컨텐츠·밸런스기획','게임QA','게임PM(프로젝트 관리)','라이브서비스 운영','데이터 분석','BM/유료화 설계','마케팅·퍼블리싱','실전 PM 실습']},
+ art:{name:'일러스트/게임원화학과',axes:['드로잉 기본기','구도·장면 연출','캐릭터 설정','채색·렌더링','목표 게임 톤','포트폴리오 설명력'],target:[4,4,4,4,4,3],courses:['기초/인체드로잉','디지털일러스트','이모티콘','캐릭터원화','배경원화','컨셉아트','게임UI/UX','2D애니메이션&스파인']},
+ gfx:{name:'게임그래픽학과',axes:['미술 기본기','모델링','UV·텍스처','스컬핑·디테일','애니·이펙트·엔진','포트폴리오 설명력'],target:[3,4,4,4,3,3],courses:['3D캐릭터모델링','3D배경모델링','블렌더','마야(MAYA)','3D애니메이션','3D이펙트']},
+ prog:{name:'게임프로그래밍학과',axes:['프로그래밍 기초','엔진 활용','게임 로직·수학','협업·버전관리','완성·출시 경험','포트폴리오 설명력'],target:[4,4,3,3,3,3],courses:['유니티(C#)','언리얼(C++/블루프린트)','팀프로젝트(게임개발)','인디게임출시지원']},
+ ai:{name:'AI X 크리에이터학과',axes:['AI 툴 활용','게임 기획력','아트 디렉션','엔진·구현','출시·수익화','포트폴리오 설명력'],target:[4,3,3,3,3,3],courses:['AI1인게임개발','AI게임원화','AI게임그래픽','AI게임기획','AI게임프로그래밍','외주작업(굿즈 등)']}
+};
+const EXTRA_COURSES=['입시프리미엄(게임원화)','입시프리미엄(게임프로그래밍)','입시프리미엄(게임기획)'];
+
+const MAJ={
+ game:{l:'게임',d:DEPTS,x:EXTRA_COURSES,di:'art',dj:'gfx'},
+ webtoon:{l:'웹툰',di:'wt',dj:'wt',x:['입시프리미엄(웹툰)','청강대 프리미엄 클래스'],d:{
+  wt:{name:'웹툰 (정규 과정)',axes:['드로잉 기본기','캐릭터·세계관','시나리오·기획','콘티·컷 연출','원고 완성력','포트폴리오 설명력'],target:[4,4,4,4,4,3],courses:['게임아트웍(기초 드로잉)','웹툰드로잉 기초','웹툰 콘티 작화','웹툰 시나리오','웹툰PD','웹툰 포트폴리오반']},
+  studio:{name:'웹툰 스튜디오 취업반',axes:['기초 드로잉','인체·동세','캐릭터 선화','채색·명암','작업시간·마감','피드백 반영'],target:[4,4,4,4,3,3],courses:['도구·기초 드로잉','손·발 구조','인체 동세','액션 손동작','캐릭터 선화','모작·채색','표지 일러스트','스튜디오 포트폴리오반']},
+  global:{name:'글로벌 인디 웹툰 데뷔반',axes:['원고 완성력','5화 연재력','컬러·후보정','일본 독자 이해','피드백 반영','계약·조건 이해'],target:[4,4,3,3,4,3],courses:['원고 준비','제작·피드백 (5화)','현지화·공개','다음 연재 검토']}}},
+ novel:{l:'웹소설',di:'wn',dj:'wn',x:['입시프리미엄(웹소설)'],d:{
+  wn:{name:'웹소설 (정규 과정)',axes:['문장·기본기','세계관·도입부','인과·플롯','캐릭터·갈등','묘사·연출','기획서·시놉시스'],target:[4,4,4,4,3,3],courses:['웹소설1 (구조·세계관)','웹소설2 (인과·캐릭터)','웹소설3 (묘사·시놉시스)','단편소설 POD 출판','웹소설 포트폴리오반']},
+  cw:{name:'문예창작 입시 클래스',axes:['단편 구성력','작품 분석','시제 해석','제한 시간 완성','합평·퇴고','문장력'],target:[4,3,4,4,3,4],courses:['기초·작품 분석','백일장·공모전','조건·약점 점검','대학별 실기','실전·시간 배분','모의 실기·보완']},
+  cg:{name:'청강대 웹소설 공모전·실기',axes:['초단편 구성','장면 연출','조건 활용','감정·대사','분량 조절','피드백 반영'],target:[4,4,4,3,3,3],courses:['초단편소설','장면연출','개별 피드백·반복 집필']}}}
+};
+const MD=()=>MAJ[S.major]||MAJ.game;
+const isWeb=()=>(S.major||'game')!=='game';
+
+const SUMQ={job:{goal:['“과정을 마치면 어떤 일을 하고 싶어요?”','웹툰 작가 데뷔','어떤 작품·회사·결과를 원하는지 학생 말 그대로',[]],hist:['“지금까지 얼마나 해 봤어요?”','독학 1년 · 습작 3편','무엇을, 얼마 동안, 어떻게 해 왔는지',['완전 처음','독학 1년 미만','독학 1년 이상','관련 학과 재학·졸업','입시미술 경험','현업·외주 경험']],life:['“요즘 하루를 어떻게 보내요?”','직장인 · 평일 9~6시 근무','학교·직장·알바 등 지금 생활',['고등학생','대학생','휴학생','직장인','구직 중','입학 준비 중']],cond:['“언제, 어떻게 수업 들을 수 있어요?”','평일 저녁 · 12개월','가능한 요일·시간, 기간, 걱정되는 점',['평일 저녁','평일 낮','주말','평일 + 주말','비대면 희망']]},
+ ipsi:{goal:['“어느 학과, 어느 대학에 가고 싶어요?”','웹툰·만화 학과 수시 합격','목표 학과·대학·전형',[]],hist:['“지금까지 얼마나 해 봤어요?”','그림 학원 경험 없음','무엇을, 얼마 동안 해 왔는지',['완전 처음','독학 중','미술학원 경험','입시미술 경험','공모전 경험']],life:['“학교 생활은 어때요? 시간은 언제 비어요?”','인문계 고2 · 내신 중위권','학년, 하교 시간, 시험 기간',['중학생','고1','고2','고3','N수생']],cond:['“언제, 어떻게 수업 들을 수 있어요?”','평일 저녁 + 토요일','가능한 요일·시간, 보호자 의견',['평일 저녁','토요일','주말','시험 기간 조정','보호자 동반 상담']]}};
+const OUTP={game:{job:[['포트폴리오 PDF','지원용으로 정리한 작업물 모음'],['완성 캐릭터','콘셉트부터 마무리까지 완성한 캐릭터'],['게임 기획서','시스템·콘텐츠를 정리한 기획 문서'],['플레이 가능한 데모','직접 만든 짧은 게임 빌드']],ipsi:[['대학별 포트폴리오','지원 대학에 맞춘 제출본'],['실기 작품','제한 시간 안에 완성한 실기'],['자기소개서·면접 준비','작품 의도를 설명하는 자료']]},
+ webtoon:{job:[['파일럿 원고','연출을 포함한 단편·파일럿 원고'],['캐릭터 시트','캐릭터와 세계관 설정'],['콘티','컷 구성·대사·연출을 담은 콘티'],['연재 규격 원고','마감 기준으로 훈련한 원고'],['캐릭터 선화','콘셉트 캐릭터 선화'],['채색 작업물','빛과 색을 표현한 채색 결과물'],['표지 일러스트','웹소설·웹툰 표지 작업']],ipsi:[['대학별 포트폴리오','줄거리·제작 의도·캐릭터 시트를 담은 제출본'],['1화 완성 원고','콘티부터 채색까지 연재 포맷 원고'],['캐릭터 시트','주인공·조연 설정과 세계관']]},
+ novel:{job:[['작품 기획서·시놉시스','세계관·인물까지 담은 기획'],['인물·세계관 설정','캐릭터와 배경 설정 자료'],['개인 작품 원고','공모전·투고용 원고'],['단편 POD 출판물','기획부터 출판까지 끝낸 한 편']],ipsi:[['창작 원고','대학별 시제에 맞춘 작품'],['모의 실기 원고','제한 시간 안에 쓴 실기 원고'],['첨삭·합평 기록','강점과 약점을 정리한 기록']]}};
+const GOALP={game:{job:['원화가','3D 모델러','게임 기획자','클라이언트 프로그래머','UI 디자이너'],ipsi:['게임 콘텐츠 학과','게임 그래픽·원화 전공','게임 프로그래밍 전공','실기 우수자 전형']},
+ webtoon:{job:['웹툰 작가','웹툰 스튜디오 작화 어시스턴트','콘티·연출 어시스턴트','배경·채색·후반 작업','콘텐츠 일러스트','웹툰PD'],ipsi:['웹툰·만화 학과','애니메이션 학과','청강문화산업대 웹툰','실기 우수자 전형']},
+ novel:{job:['웹소설 작가','단편소설 작가','웹소설 PD·편집자','노블코믹스 각색 작가'],ipsi:['문예창작과','웹소설 전공','청강대 웹소설','실기 전형']}};
+const STUDYT=['매주 ___을 담당 강사에게 피드백받고, ___개월 차까지 ___을 완성합니다.','___ 때문에 빠지는 수업은 보충 수업으로 채우고, 매달 결과물로 진도를 확인합니다.','체크포인트마다 결과물을 보호자께 공유하고, 진도가 늦으면 보충 수업으로 채웁니다.'];
+let EXC={};
+const runEx=(m,t)=>{if(m==='webtoon'){if(t==='ipsi')exW();else exWJ()}else if(m==='novel'){if(t==='ipsi')exNI();else exN()}else if(t==='ipsi')exA();else exB()};
+function exampleFor(){const k=(S.major||'game')+'/'+S.type;if(EXC[k])return EXC[k];const keep=S;let ex=null;try{runEx(keep.major||'game',keep.type);ex=S}catch(e){ex=null}finally{S=keep}return EXC[k]=ex}
+const exLine=v=>v?`<b>예시</b>${esc(v)}`:'';
+const pushEmpty=(arr,v)=>{const i=arr.findIndex(x=>!String(x||'').trim());if(i<0)return false;arr[i]=v;return true};
+async function readImg(file,M=1100){const url=URL.createObjectURL(file);try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=url});const k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}finally{URL.revokeObjectURL(url)}}
+const imgCtl=(key,label)=>{const v=IU(key);return `<div class="imgrow">${v?`<span class="imgth" style="background-image:url(${v})"></span>`:''}<label class="chip sm" style="cursor:pointer">${v?'사진 바꾸기':label}<input type="file" accept="image/*" data-img="${key}" hidden></label>${v?`<button type="button" class="chip sm" data-imgdel="${key}">사진 빼기</button>`:''}</div>`};
+const SUMLAB={ipsi:[['goal','GOAL · 목표'],['hist','NOW · 지금까지'],['life','SCHOOL · 학교 생활'],['cond','CONDITION · 수업 조건']],job:[['goal','GOAL · 목표'],['hist','NOW · 지금까지'],['life','LIFE · 현재 생활'],['cond','CONDITION · 수업 조건']]};
+const CHECKS=[['CHECK 01','전자원서 운영으로 개인정보 보호'],['CHECK 02','수강생 전용 스마트러닝 앱'],['CHECK 03','담당 멘토의 1:1 진로·진학·교육 케어'],['CHECK 04','광주점 취업담당자의 1:1 취업연계 케어'],['CHECK 05','멘토·강사·취업담당자가 진도와 정보를 공유'],['CHECK 06','실시간 출결 체크 — 보호자도 바로 확인'],['CHECK 07','매월 수강생의 교수평가 제도'],['CHECK 08','실무자 세미나·특강·취업교육 상시 진행']];
+const FAQ_BANK={ipsi:[['학교 공부와 병행할 수 있을까요?','평일 저녁과 토요일로 설계했고, 시험 기간 2주는 과제 중심으로 조정합니다.'],['미술 학원을 다닌 적이 없는데 늦지 않았나요?','첫 4개월을 실기 기본기에 집중 배치했습니다.'],['떨어지면 어떻게 되나요?','대학별 기준에 맞춘 작품으로 여러 곳에 지원하고, 결과에 따라 다음 전형까지 담당 멘토가 함께 계획합니다.'],['아이가 잘 다니는지 어떻게 알 수 있나요?','실시간 출결과 입시 성장 리포트로 보호자도 함께 확인합니다.'],['입시박람회는 꼭 가야 하나요?','대학 입학처를 직접 만나 목표 대학을 좁히는 가장 빠른 방법이라 개강 초에 권합니다.']],
+ job:[['직장을 다니면서 정말 가능할까요?','평일 저녁 주 3회와 주말 과제로 설계했고, 빠진 수업은 보충 수업으로 채웁니다.'],['나이가 많고 비전공인데 늦지 않았나요?','회사는 나이보다 포트폴리오를 봅니다. 이전 경력은 면접에서 협업·일정 관리 경험으로 씁니다.'],['수료 후 취업까지 정말 이어지나요?','채용설명회·기업 매칭·모의면접까지 취업센터 단계가 정해져 있고, 떨어져도 보완 후 다시 추천합니다.'],['포트폴리오는 몇 개나 필요한가요?','직무별로 완성작 2~3개를 목표로 과정표를 짰습니다.'],['지방에서도 취업이 되나요?','채용설명회·기업 매칭은 SBS아카데미 전체 네트워크로 진행합니다.']]};
+const blank=()=>({img:{},type:'job',major:'game',ib:{note:''},tt:{blocks:[],opts:[{on:true,l:'',t:''},{on:false,l:'',t:''},{on:false,l:'',t:''}],note:''},study:{for:''},info:{name:'',call:'',mentor:'',date:'',start:'',cls:''},sum:{why:''},dept:'gfx',courses:[],cur:[0,0,0,0,0,0],dur:12,segs:[],sel:null,marks:[{m:'',l:''},{m:'',l:''},{m:'',l:''}],weekly:'',strengths:[{t:'',d:''},{t:'',d:''}],tofill:[{t:'',d:'',seg:''},{t:'',d:'',seg:''},{t:'',d:'',seg:''}],outputs:[{p:'PART 1',t:'',d:''},{p:'PART 2',t:'',d:''},{p:'PART 3',t:'',d:''}],goals:['','',''],fx:{center:'',fair:'',cf:[{t:'',d:''},{t:'',d:''},{t:'',d:''}],fairJob:'',care:[],careFor:'',lounge:''},copy:'',sub:'',faq:[{q:'',a:''},{q:'',a:''},{q:'',a:''}],next:[{t:'',d:''},{t:'',d:''},{t:'',d:''},{t:'',d:''}],nextTitle:'',until:''});
+/* ---------- v4 핵심: 이미지 저장소 · 입력값 정리 · 장 구성(덱) 정의 ---------- */
+// 사진은 브라우저 저장 공간(약 5MB) 대신 IndexedDB에 두고, 자료에는 'im_…' 번호만 남깁니다.
+const IMG={};
+const DATAURL=/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+const IMGID=/^im_[a-z0-9]{4,40}$/;
+const imgURL=v=>typeof v!=='string'||!v?'':IMGID.test(v)?(IMG[v]||''):(DATAURL.test(v)?v:'');
+const IU=k=>imgURL((S.img||{})[k]);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let _db=null;
+const idb=()=>_db||(_db=new Promise((res,rej)=>{try{const r=indexedDB.open('sbs-consult-builder',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+async function putImg(dataUrl){const id='im_'+uid();IMG[id]=dataUrl;try{const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction('img','readwrite');tx.objectStore('img').put(dataUrl,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){toast('사진을 이 브라우저에 저장하지 못했습니다')}return id}
+async function loadImgs(){try{const db=await idb();await new Promise(res=>{const rq=db.transaction('img','readonly').objectStore('img').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){if(typeof c.value==='string'&&DATAURL.test(c.value))IMG[c.key]=c.value;c.continue()}else res()};rq.onerror=()=>res()})}catch(e){}}
+// 예전 버전에서 자료 안에 직접 들어간 사진을 저장소로 옮깁니다
+async function migrateImgs(){let moved=0;for(const [k,v] of Object.entries(S.img||{})){if(DATAURL.test(v)){S.img[k]=await putImg(v);moved++}}if(moved)save()}
+
+// 장 구성
+const BKEYS=['cover','sum','str','center','fair','jobcenter','jobfair','benefit','care','lounge','ability','fill','gantt','phases','tt','study','out','faq','next'];
+const DEF={job:['cover','sum','str','jobcenter','jobfair','benefit','care','lounge','ability','fill','gantt','phases','tt','study','out','faq','next'],ipsi:['cover','sum','str','center','fair','care','lounge','ability','fill','gantt','phases','tt','study','out','faq','next']};
+const GRP={cover:0,sum:0,str:0,center:1,fair:1,jobcenter:1,jobfair:1,benefit:1,care:1,lounge:1,ability:2,fill:2,gantt:2,phases:2,tt:3,study:4,out:4,faq:5,next:5};
+const FIXED=new Set(['center','fair','jobcenter','jobfair','benefit','care','lounge']);
+const ACC=['am','cy','gr'],ACCHEX={am:'#F2A33A',cy:'#4FD1E8',gr:'#6FDB98'};
+const CL={
+ text:{n:'제목 + 글',s:'설명이 긴 내용 · 안내문',d:{ey:'NOTE',title:'제목을 입력하세요 — [강조]는 대괄호',body:'본문을 입력하세요.\n줄바꿈도 그대로 나옵니다.'}},
+ photo:{n:'사진 + 글',s:'사진 한 장과 설명',d:{ey:'GALLERY',title:'사진과 함께 [설명합니다]',h:'소제목',body:'설명을 입력하세요.',img0:''}},
+ photo3:{n:'사진 3장',s:'작품·현장 사진 비교',d:{ey:'GALLERY',title:'사진 세 장으로 [보여드립니다]',c0:'첫 번째',s0:'한 줄 설명',c1:'두 번째',s1:'한 줄 설명',c2:'세 번째',s2:'한 줄 설명',img0:'',img1:'',img2:''}},
+ stats:{n:'숫자 4개',s:'기간·횟수 같은 핵심 숫자',d:{ey:'NUMBERS',title:'숫자로 보는 [핵심]',n0:'12개월',l0:'과정 기간',n1:'3개',l1:'완성 포트폴리오',n2:'주 3회',l2:'수업',n3:'1:1',l3:'멘토 관리',body:'숫자 아래에 한 줄 설명을 입력하세요.'}},
+ compare:{n:'비교표',s:'혼자 vs 함께 · 전 vs 후',d:{ey:'COMPARE',title:'혼자 할 때와 [함께 할 때]',ha:'혼자 할 때',hb:'학원에서',r0:'방향',a0:'독학 영상에 의존',b0:'직무 기준에 맞춘 과정표',r1:'피드백',a1:'물어볼 곳이 없음',b1:'매주 강사 1:1 피드백',r2:'포트폴리오',a2:'완성까지 가기 어려움',b2:'단계마다 결과물이 남음',r3:'다음 단계',a3:'혼자 판단',b3:'담당 멘토와 함께 결정'}}
+};
+const num=(v,d,lo,hi)=>{v=Number(v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,Math.round(v))):d};
+const sid=v=>String(v??'').replace(/[^\w-]/g,'').slice(0,40);
+const arr=(v,d)=>Array.isArray(v)?v:d;
+function cleanDeck(dk){
+  if(!Array.isArray(dk))return null;const seen=new Set(),ids=new Set(),out=[];
+  const nid=(p,x)=>{let id=p+(sid(x).replace(/^[bci]_/,'')||uid());while(ids.has(id))id=p+uid();ids.add(id);return id};
+  dk.forEach(x=>{if(!x||typeof x!=='object')return;
+    if(x.t==='b'&&BKEYS.includes(x.k)&&!seen.has(x.k)){seen.add(x.k);ids.add('b_'+x.k);out.push({t:'b',k:x.k,id:'b_'+x.k,on:x.on!==false})}
+    else if(x.t==='c'&&CL[x.layout]){const d={};if(x.d&&typeof x.d==='object')for(const [k,v] of Object.entries(x.d)){if(!(k in CL[x.layout].d))continue;d[k]=/^img\d$/.test(k)?(typeof v==='string'&&IMGID.test(v)?v:''):String(v??'').slice(0,2000)}
+      out.push({t:'c',id:nid('c_',x.id),layout:x.layout,acc:ACC.includes(x.acc)?x.acc:'am',v:x.v?1:0,on:x.on!==false,d})}
+    else if(x.t==='i')out.push({t:'i',id:nid('i_',x.id),img:typeof x.img==='string'&&IMGID.test(x.img)?x.img:'',fit:x.fit==='cover'?'cover':'contain',on:x.on!==false})});
+  return out}
+function cleanOv(ov){const o={};if(ov&&typeof ov==='object')for(const [id,m] of Object.entries(ov)){if(!/^[bci]_[\w-]{1,48}$/.test(id)||!m||typeof m!=='object')continue;o[id]={};for(const [k,v] of Object.entries(m))o[id][String(k).slice(0,600)]=String(v??'').slice(0,1500)}return o}
+// 저장소·링크에서 들어온 자료를 정리합니다: 숫자 칸은 숫자로, 번호(id)는 안전한 글자만 남깁니다.
+function clean(o){
+  const b=blank();o=(o&&typeof o==='object')?o:{};const x=Object.assign(b,o);
+  x.type=x.type==='ipsi'?'ipsi':'job';x.major=MAJ[x.major]?x.major:'game';
+  if(!MAJ[x.major].d[x.dept])x.dept=x.type==='ipsi'?MAJ[x.major].di:MAJ[x.major].dj;
+  x.dur=num(x.dur,12,1,36);
+  x.cur=arr(x.cur,[]).map(v=>num(v,0,0,4));
+  x.courses=arr(x.courses,[]).map(v=>String(v));
+  x.segs=arr(x.segs,[]).filter(s=>s&&typeof s==='object').map(s=>({id:sid(s.id)||('s'+uid()),course:String(s.course??''),start:num(s.start,1,1,36),len:num(s.len,1,1,36),name:String(s.name??''),content:String(s.content??''),reason:String(s.reason??''),axes:arr(s.axes,[]).map(v=>num(v,0,0,9))}));
+  x.sel=null;
+  x.marks=arr(x.marks,[]).slice(0,3).map(m=>({m:m&&m.m!==''&&m.m!=null?num(m.m,'',1,36):'',l:String(m&&m.l||'')}));while(x.marks.length<3)x.marks.push({m:'',l:''});
+  const tt=x.tt&&typeof x.tt==='object'?x.tt:{};
+  x.tt={blocks:arr(tt.blocks,[]).filter(k=>k&&typeof k==='object').map(k=>({days:arr(k.days,[]).map(v=>num(v,0,0,6)),s:num(k.s,9,0,24),e:num(k.e,10,0,24),kind:['work','class','hw','etc'].includes(k.kind)?k.kind:'etc',label:String(k.label??'')})),opts:arr(tt.opts,b.tt.opts).slice(0,3).map(k=>({on:!!(k&&k.on),l:String(k&&k.l||''),t:String(k&&k.t||'')})),note:String(tt.note??'')};
+  x.tofill=arr(x.tofill,b.tofill).slice(0,3).map(f=>({t:String(f&&f.t||''),d:String(f&&f.d||''),seg:sid(f&&f.seg)}));
+  ['strengths','outputs','goals','faq','next'].forEach(k=>{if(!Array.isArray(x[k]))x[k]=b[k]});
+  x.fx=Object.assign(blank().fx,x.fx&&typeof x.fx==='object'?x.fx:{});x.fx.cf=arr(x.fx.cf,b.fx.cf);x.fx.care=arr(x.fx.care,[]).filter(id=>CHECKS.some(c=>c[0]===id)).slice(0,5);
+  ['info','sum','ib','study'].forEach(k=>{if(!x[k]||typeof x[k]!=='object')x[k]=b[k]});
+  const im={};if(x.img&&typeof x.img==='object')for(const [k,v] of Object.entries(x.img)){if(/^[\w-]{1,20}$/.test(k)&&typeof v==='string'&&(IMGID.test(v)||DATAURL.test(v)))im[k]=v}x.img=im;
+  x.deck=cleanDeck(x.deck);x.ov=cleanOv(x.ov);
+  return x}
+
+let S=blank();const KEYB='sbs-consult-builder-game-v1',TKEY='sbs-consult-builder-tpl-game';
+const skey=(m,t)=>m==='game'?KEYB+'-'+t:KEYB+'-'+m+'-'+t;
+const fresh=(t,m)=>Object.assign(blank(),{type:t,major:m,dept:t==='ipsi'?MAJ[m].di:MAJ[m].dj});
+const loadType=(t,m='game')=>{try{const r=localStorage.getItem(skey(m,t));if(r){const o=clean(Object.assign(JSON.parse(r),{type:t,major:m}));return o}}catch(e){}return null};
+try{const last=localStorage.getItem(KEYB+'-last')||'job';let lm=localStorage.getItem(KEYB+'-lastm')||'game';if(!MAJ[lm])lm='game';S=loadType(last,lm)||fresh(last,lm)}catch(e){}
+let VIEW=false;const save=()=>{if(VIEW)return;try{localStorage.setItem(skey(S.major||'game',S.type),JSON.stringify(S));localStorage.setItem(KEYB+'-last',S.type);localStorage.setItem(KEYB+'-lastm',S.major||'game')}catch(e){if(!window.__qw){window.__qw=1;toast('브라우저 저장 공간이 가득 찼습니다 · 사진을 몇 장 빼 주세요');setTimeout(()=>window.__qw=0,8000)}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1900)};
+const axisSet=()=>S.type==='ipsi'?IPSI:(MD().d[S.dept]||Object.values(MD().d)[0]);
+const col=c=>COL[Math.max(0,S.courses.indexOf(c))%COL.length];
+const getK=k=>k.split('.').reduce((o,p)=>o?.[p],S);
+const setK=(k,v)=>{const ps=k.split('.');let o=S;ps.slice(0,-1).forEach(p=>o=o[p]);o[ps.at(-1)]=v};
+const ym=off=>{if(!S.info.start)return '';const [y,m]=S.info.start.split('-').map(Number);const d=new Date(y,m-1+off,1);return String(d.getFullYear()).slice(2)+'.'+String(d.getMonth()+1).padStart(2,'0')};
+const segById=id=>S.segs.find(s=>s.id===id);
+const segLabel=s=>s?`${s.start}~${s.start+s.len-1}개월 ${s.name||s.course}`:'';
+const free=(c,st,len,ig)=>st>=1&&st+len-1<=S.dur&&!S.segs.some(s=>s.id!==ig&&s.course===c&&st<=s.start+s.len-1&&s.start<=st+len-1);
+const call=()=>S.info.call||S.info.name||'OOO';
+
+/* ---------- 입력 화면 렌더 ---------- */
+function fillInputs(){
+  document.querySelectorAll('[data-k]').forEach(el=>el.value=getK(el.dataset.k)??'');
+  document.querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.type===S.type));document.querySelectorAll('[data-major]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.major===(S.major||'game')));
+  const EX=exampleFor()||{sum:{},strengths:[],outputs:[],study:{},ib:{}};
+  $('sumGrid').innerHTML=SUMLAB[S.type].map(([k,l])=>{const q=SUMQ[S.type][k];return `<div class="box"><div class="q">${q[0]}</div><div class="qs">→ 02 상담 정리 · ${l}</div>${q[3].length?`<div class="chips">${q[3].map(c=>`<button type="button" class="chip sm" data-sumchip="${k}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<input aria-label="${l} 한 줄" data-p="sum.${k}_t" value="${esc(S.sum[k+'_t'])}" placeholder="한 줄로: ${esc(q[1])}"><textarea aria-label="${l} 설명" data-p="sum.${k}_d" rows="2" placeholder="${esc(q[2])}">${esc(S.sum[k+'_d'])}</textarea><div class="exh">${exLine(EX.sum&&EX.sum[k+'_t']?EX.sum[k+'_t']+' — '+(EX.sum[k+'_d']||''):'')}</div></div>`}).join('');
+  $('exWhy').innerHTML=exLine(EX.sum&&EX.sum.why);$('exNote').innerHTML=exLine(EX.ib&&EX.ib.note);$('exStudy').innerHTML=exLine(EX.study&&EX.study.for);
+  $('studyTpl').innerHTML=STUDYT.map((t,i)=>`<button type="button" class="chip sm" data-studyt="${i}">${esc(t.length>34?t.slice(0,34)+'…':t)}</button>`).join('');
+  const segNames=[...new Set(S.segs.slice().sort((a,b)=>a.start-b.start).map(x=>x.name).filter(Boolean))];
+  $('outFromSeg').innerHTML=segNames.length?segNames.map(n=>`<button type="button" class="chip sm" data-outseg="${esc(n)}">${esc(n)}</button>`).join(''):'<span class="qs">STEP 5 과정표에 단계를 만들면 여기에 나타납니다</span>';
+  const OP=(OUTP[S.major||'game']||OUTP.game)[S.type];$('outPreset').innerHTML=OP.map(([t,d],i)=>`<button type="button" class="chip sm" data-outpre="${i}">${esc(t)}</button>`).join('');
+  const GP=(GOALP[S.major||'game']||GOALP.game)[S.type];$('goalPreset').innerHTML=GP.map(g=>`<button type="button" class="chip sm" data-goalpre="${esc(g)}">+ ${esc(g)}</button>`).join('');
+  $('coverImg').innerHTML=imgCtl('cover','표지 사진 넣기 (선택)');
+  $('strGrid').innerHTML=S.strengths.map((s,i)=>`<div class="box"><div class="q">${i?'“꾸준히 해 온 것이 있어요?”':'“요즘 가장 재밌게 하고 있는 게 뭐예요?”'}</div><div class="qs">→ 03 강점 · STRENGTH ${i+1}</div><input aria-label="강점 ${i+1} 제목" data-p="strengths.${i}.t" value="${esc(s.t)}" placeholder="${i?'꾸준함':'캐릭터 아이디어'}"><textarea aria-label="강점 ${i+1} 설명" data-p="strengths.${i}.d" rows="2" placeholder="근거가 되는 설명">${esc(s.d)}</textarea><div class="exh">${exLine(EX.strengths&&EX.strengths[i]&&EX.strengths[i].t?EX.strengths[i].t+' — '+EX.strengths[i].d:'')}</div></div>`).join('');
+  $('outGrid').innerHTML=S.outputs.map((o,i)=>`<div class="box"><div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:13px">결과물 ${i+1}</b>${o.t?`<button type="button" class="chip sm" data-outclr="${i}">비우기</button>`:''}</div><input aria-label="결과물 ${i+1} 라벨" data-p="outputs.${i}.p" value="${esc(o.p)}"><input aria-label="결과물 ${i+1} 이름" data-p="outputs.${i}.t" value="${esc(o.t)}" placeholder="결과물 이름"><input aria-label="결과물 ${i+1} 설명" data-p="outputs.${i}.d" value="${esc(o.d)}" placeholder="한 줄 설명">${imgCtl('o'+i,'작품 사진 넣기 (선택)')}</div>`).join('');
+  $('goalLabel').textContent=S.type==='ipsi'?'지원 목표 (학과·전형)':'지원 가능 직무';
+  $('goalGrid').innerHTML=S.goals.map((g,i)=>`<input aria-label="목표 ${i+1}" data-p="goals.${i}" value="${esc(g)}" placeholder="${S.type==='ipsi'?['게임 콘텐츠 학과','게임 그래픽·원화 전공','실기 우수자 전형'][i]:['3D 캐릭터 모델러','3D 배경·소품','테크니컬 아트 (주니어)'][i]}">`).join('');
+  $('markGrid').innerHTML=S.marks.map((m,i)=>`<div class="row" style="flex-wrap:nowrap"><input aria-label="일정 ${i+1} 개월" type="number" min="1" max="36" data-p="marks.${i}.m" value="${esc(m.m)}" placeholder="월" style="width:76px"><input aria-label="일정 ${i+1} 이름" data-p="marks.${i}.l" value="${esc(m.l)}" placeholder="${['입시박람회','수시 원서','지원 시작'][i]}"></div>`).join('');
+  $('nextGrid').innerHTML=S.next.map((n,i)=>`<div class="box"><div class="t">QUEST 0${i+1}</div><input aria-label="다음 단계 ${i+1}" data-p="next.${i}.t" value="${esc(n.t)}" placeholder="할 일"><input aria-label="다음 단계 ${i+1} 설명" data-p="next.${i}.d" value="${esc(n.d)}" placeholder="한 줄 설명"></div>`).join('');
+  renderFaq();renderFx();renderDept();
+  const IP=S.type==='ipsi';$('clsLab').firstChild.textContent=IP?'반 이름 (표지)':'목표 직무 (표지)';$('ttNoteLab').firstChild.textContent=IP?'시험 기간 조정 (시간표 오른쪽 하단)':'바쁜 시기 조정 (시간표 오른쪽 하단)';
+  $('exB').textContent=IP?'예시 채우기 (진학)':'예시 채우기 (취업)';
+}
+function renderFaq(){
+  const bank=FAQ_BANK[S.type];
+  $('faqGrid').innerHTML=S.faq.map((f,i)=>`<div class="box"><div class="row" style="align-items:center"><b style="font-family:Oxanium;color:var(--warn)">Q${i+1}</b><select aria-label="FAQ ${i+1} 질문 고르기" data-faqpick="${i}" style="width:auto;flex:1;min-height:36px;font-size:14px"><option value="">질문 목록에서 고르기…</option>${bank.map((b,j)=>`<option value="${j}">${esc(b[0])}</option>`).join('')}</select></div><input aria-label="FAQ ${i+1} 질문" data-p="faq.${i}.q" value="${esc(f.q)}" placeholder="질문"><textarea aria-label="FAQ ${i+1} 답" data-p="faq.${i}.a" rows="2" placeholder="답 (이 학생에 맞게)">${esc(f.a)}</textarea></div>`).join('');
+}
+function renderDept(){
+  if(S.type==='ipsi'){$('deptRow').innerHTML='<div class="box" style="margin-bottom:8px"><div class="t">진학 상담은 능력치를 입시센터 ‘입시 성장 리포트’ 5개 항목으로 봅니다</div><div class="note">실기력 · 포트폴리오 · 창의성 · 면접 · 성실도 — 홈페이지와 같은 기준</div></div>'}
+  else $('deptRow').innerHTML=`<label style="max-width:340px;margin-bottom:8px">주 학과 (능력치 기준)<select id="f-dept">${Object.entries(MD().d).map(([k,d])=>`<option value="${k}" ${k===S.dept?'selected':''}>${d.name}</option>`).join('')}</select></label>`;
+  const groups=Object.entries(MD().d).map(([k,d])=>[d.name,d.courses]);if(S.type==='ipsi')groups.unshift(['입시프리미엄',MD().x]);
+  $('courseGroups').innerHTML='<div class="cgt" style="margin-top:4px">과정 (여러 개 선택 = 병행)</div>'+groups.map(([n,cs])=>`<div class="cgt">${n}</div><div class="chips">${cs.map(c=>{const on=S.courses.includes(c);return `<button type="button" class="chip" data-course="${esc(c)}" aria-pressed="${on}">${on?`<i class="dot" style="background:${col(c)}"></i>`:''}${esc(c)}</button>`}).join('')}</div>`).join('');
+  renderAxes();
+}
+function renderAxes(){
+  const a=axisSet();if(S.cur.length!==a.axes.length)S.cur=a.axes.map((_,i)=>S.cur[i]||0);
+  $('axNote').textContent=`${a.name||''} · 주황 밑줄 = 목표`;
+  $('axes').innerHTML=a.axes.map((x,i)=>`<div class="axis"><span class="nm">${x}</span><div class="seg" role="group" aria-label="${x} 현재 단계">${[1,2,3,4].map(v=>`<button type="button" data-ax="${i}" data-v="${v}" aria-pressed="${S.cur[i]===v}" class="${a.target[i]===v?'goal':''}">${LV[v]}</button>`).join('')}</div><span class="tg">목표 ${LV[a.target[i]]}</span></div>`).join('');
+}
+function renderFill(){
+  const opts=S.segs.slice().sort((a,b)=>a.start-b.start).map(s=>`<option value="${s.id}">${esc(segLabel(s))}</option>`).join('');
+  $('fillGrid').innerHTML=S.tofill.map((f,i)=>`<div class="box"><div class="t">TO FILL ${i+1}</div><input aria-label="채울 것 ${i+1}" data-p="tofill.${i}.t" value="${esc(f.t)}" placeholder="${['실기 기본기','대학 기준 포트폴리오','면접'][i]}"><input aria-label="채울 것 ${i+1} 설명" data-p="tofill.${i}.d" value="${esc(f.d)}" placeholder="지금 어떤 상태인지"><select aria-label="채울 것 ${i+1} 해결 단계" data-fillseg="${i}"><option value="">→ 해결하는 단계 고르기</option>${opts}</select></div>`).join('');
+  S.tofill.forEach((f,i)=>{const el=document.querySelector(`[data-fillseg="${i}"]`);if(el)el.value=f.seg||''});
+}
+function renderFx(){
+  const t=S.type,c=call();
+  const W=isWeb();$('fxPages').textContent=t==='ipsi'?'04 입시센터 · 05 입시박람회 · 06 학생 관리 · 07 '+(W?'스펙업':'SBS라운지'):'04 취업센터 · 05 채용설명회 · 06 '+(W?'취업&데뷔작':'학생 혜택')+' · 07 학생 관리 · 08 '+(W?'스펙업':'SBS라운지');
+  const fixedRow=(img,title,desc)=>`<div class="fixed">${img?`<img src="img/${img}.jpg" alt="">`:''}<div><b>${title}</b><div class="note">${desc}</div></div></div>`;
+  let h='';
+  if(t==='ipsi'){
+    h+=fixedRow('ip_clinic','09 입시센터 · 고정','SYSTEM 01 전담 입시 멘토 · 02 포트폴리오 클리닉 · 03 1:1 진로·모의면접 · 04 입시 세미나 · 06 대학 MOU 52개');
+    h+=`<label style="margin:8px 0 14px">‘${esc(c)}님은 이렇게’ (입시센터)<input data-p="fx.center" value="${esc(S.fx.center)}" placeholder="입시프리미엄반으로 학부모 설명회 · 대학 리스트업 · 성취도 리포트까지 함께 받습니다."></label>`;
+    const past=new Date()>new Date('2027-01-23T18:00:00+09:00');
+    h+=fixedRow('fair_p3','10 2027 콘텐츠 입시박람회 · 고정'+(past?' (행사 종료 — 자동 제외)':''),'2027.1.23(토) SETEC · 3회 · 25개 대학 · 3,035명 · 100건+ · 프로그램 4개');
+    h+=`<label style="margin:8px 0 14px">‘${esc(c)}님은 이렇게’ (박람회)<input data-p="fx.fair" value="${esc(S.fx.fair)}" placeholder="개강 2개월 차에 참가해 대학 입학처를 직접 만나고 목표 대학 3곳을 좁힙니다."></label>`;
+  }else{
+    h+=fixedRow('job_s1','09 취업센터 · 고정','POINT 01 채용설명회 · 02 기업반 · 03 기업탐방 · 04 MOU 210곳 · 누적 취업자 847명 (SBS아카데미 전체)');
+    h+=`<div class="cgt" style="margin-top:8px">‘${esc(c)}님은 이렇게’ 3칸 (시점 · 할 일)</div><div class="grid3" style="margin-bottom:14px">${S.fx.cf.map((f,i)=>`<div class="box"><input aria-label="취업센터 활용 ${i+1} 제목" data-p="fx.cf.${i}.t" value="${esc(f.t)}" placeholder="${['5개월 차 · 채용설명회','9~10개월 차 · 기업 매칭','면접 준비'][i]}"><textarea aria-label="취업센터 활용 ${i+1} 설명" data-p="fx.cf.${i}.d" rows="2">${esc(f.d)}</textarea></div>`).join('')}</div>`;
+    h+=fixedRow('job_s2','10 채용설명회 · 고정','4단계 흐름 · 2026.04.24 현장 사진 3장 · 2025/2026 참여 기업');
+    h+=`<label style="margin:8px 0 14px">‘${esc(c)}님은 이렇게’ (채용설명회)<input data-p="fx.fairJob" value="${esc(S.fx.fairJob)}" placeholder="5개월 차, 손맵 캐릭터 완성작을 들고 참가해 현직자 포트폴리오 리뷰를 받습니다."></label>`;
+    h+=W?fixedRow('','11 취업&데뷔작 · 고정 (입력 없음)','웹툰 취업·데뷔 84명 · 웹소설 데뷔 28명 · 웹소설 계약·취업 197명 · 공모전 수상 25명 · 학과별 데뷔작 3편'):fixedRow('ben_logos','11 학생 혜택 · 고정 (입력 없음)','산학협력 · 간담회 DAY · 실무자 취업 세미나 · 현업 강사진');
+  }
+  const used=new Set(S.fx.care);
+  h+=`<div class="sub" style="margin-top:16px">학생 관리 — CHECK 5개를 칸에 끌어 넣기 <span class="hint">${S.fx.care.length} / 5 · 폰은 블록을 눌러 넣기</span></div>
+  <div class="slots" id="slots">${[0,1,2,3,4].map(i=>{const id=S.fx.care[i];const c=CHECKS.find(x=>x[0]===id);return `<div class="slot ${c?'full':''}" data-slot="${i}">${c?`<b>${c[0]}</b><span>${c[1]}</span><button type="button" class="btn sm" data-unslot="${i}" style="align-self:flex-start;margin-top:4px">빼기</button>`:'<span class="note">여기로 끌어오기</span>'}</div>`}).join('')}</div>
+  <div class="cgt">CHECK 블록 (홈페이지 학생관리 시스템)</div><div class="slots">${CHECKS.map(c=>`<button type="button" class="blk ${used.has(c[0])?'used':''}" draggable="true" data-chk="${c[0]}" style="font:inherit;text-align:left"><b>${c[0]}</b><span>${c[1]}</span></button>`).join('')}</div>
+  <label style="margin:12px 0 14px">‘${esc(c)}님은 이렇게’ (학생 관리)<input data-p="fx.careFor" value="${esc(S.fx.careFor)}" placeholder="${t==='ipsi'?'매달 입시 성장 리포트로 입학 시 대비 성장을 보호자께 보내드립니다.':'야근으로 빠진 수업은 보충 수업으로 채우고, 9개월 차에 퇴사 시점을 함께 판단합니다.'}"></label>`;
+  h+=W?fixedRow('','스펙업 · 고정','2026 웹툰 릴레이 세미나 (전 8화) · 공모전 정보 · 학원 연계 공모전 · 협력 스튜디오 피드백'):fixedRow('lg_s2','SBS라운지 · 고정','청소년 게임잼 · 게임잼 · 지스타 2026 · 지스타 4년 · 게임잼 5회 · 18종 · 48H');
+  h+=`<label style="margin-top:8px">‘${esc(c)}님은 이렇게’ (${W?'스펙업':'라운지'})<input data-p="fx.lounge" value="${esc(S.fx.lounge)}" placeholder="${W?'매달 릴레이 세미나에서 연재 작가·PD의 이야기를 듣고, 학원 연계 공모전에 첫 원고를 냅니다.':t==='ipsi'?'겨울방학 청소년 게임잼에서 팀으로 게임 한 편을 만들고, 그 과정을 포트폴리오와 면접 이야기로 씁니다.':'팀 프로젝트로 만든 게임을 게임잼·지스타 무대에 올리는 것을 목표로 합니다.'}"></label>`;
+  $('fxBox').innerHTML=h;
+}
+function renderGantt(){
+  $('durTxt').textContent=S.dur%12===0?`${S.dur/12}년 (${S.dur}개월)`:`${S.dur}개월`;
+  const cols=`repeat(${S.dur},44px)`,yb=i=>(i+1)%12===0&&i+1<S.dur?' y':'';
+  let h=`<div class="grow2 ghead"><div class="glab">과정 / 개월</div><div class="gcells" style="grid-template-columns:${cols}">${Array.from({length:S.dur},(_,i)=>`<div class="gc${yb(i)}" style="grid-column:${i+1}" title="${ym(i)}">${i+1}</div>`).join('')}</div></div>`;
+  if(!S.courses.length)h+=`<div class="grow2"><div class="glab" style="color:var(--mut);font-weight:500">STEP 3에서 과정을 고르세요</div><div class="gcells" style="grid-template-columns:${cols}">${Array.from({length:S.dur},(_,i)=>`<div class="gc" style="grid-column:${i+1};cursor:default"></div>`).join('')}</div></div>`;
+  S.courses.forEach(c=>{h+=`<div class="grow2"><div class="glab"><i class="dot" style="background:${col(c)}"></i>${esc(c)}</div><div class="gcells" style="grid-template-columns:${cols}">${Array.from({length:S.dur},(_,i)=>`<div class="gc${yb(i)}" style="grid-column:${i+1}" data-c="${esc(c)}" data-m="${i+1}"></div>`).join('')}${S.segs.filter(s=>s.course===c).map(s=>`<button type="button" class="gseg${S.sel===s.id?' on':''}" data-seg="${s.id}" style="grid-column:${s.start} / span ${s.len};background:${col(c)}">${esc(s.name||'이름 없음')}<small>${s.len}개월${s.reason.trim()?'':' · 이유 미작성'}</small></button>`).join('')}</div></div>`});
+  $('gantt').innerHTML=h;renderEditor();renderFill();
+}
+function renderEditor(){
+  const s=segById(S.sel);if(!s){$('editor').innerHTML=S.courses.length?'<div class="note">칠한 단계를 누르면 여기서 내용을 씁니다.</div>':'';return}
+  const a=axisSet();
+  $('editor').innerHTML=`<div class="ed"><div class="row" style="justify-content:space-between;align-items:center"><b style="display:flex;gap:8px;align-items:center"><i class="dot" style="background:${col(s.course)}"></i>${esc(s.course)} · ${s.start}~${s.start+s.len-1}개월 ${S.info.start?`(${ym(s.start-1)}~${ym(s.start+s.len-2)})`:''}</b><button type="button" class="btn sm" data-act="close">닫기</button></div>
+  <div class="grid2"><label>단계 이름<input data-e="name" value="${esc(s.name)}" placeholder="실기 기본기"></label><label>수업 내용<input data-e="content" value="${esc(s.content)}" placeholder="인체 구조·원근·명암, 매주 실기 테스트"></label></div>
+  <label>이 학생에게 필요한 이유 (출력물에 그대로)<textarea data-e="reason" rows="2" style="${s.reason.trim()?'':'border-color:var(--warn);background:var(--warn-soft)'}">${esc(s.reason)}</textarea></label>
+  <div><div style="font-size:13px;font-weight:700;color:var(--mut);margin-bottom:5px">채우는 능력치</div><div class="chips">${a.axes.map((x,i)=>`<button type="button" class="chip" data-eax="${i}" aria-pressed="${s.axes.includes(i)}">${esc(x)}</button>`).join('')}</div></div>
+  <div class="row" style="align-items:flex-end"><label style="width:100px">시작 월<input type="number" min="1" data-e="start" value="${s.start}"></label><label style="width:100px">개월 수<input type="number" min="1" data-e="len" value="${s.len}"></label><button type="button" class="btn sm" data-act="mv:-1">← 1개월</button><button type="button" class="btn sm" data-act="mv:1">1개월 →</button><button type="button" class="btn sm" data-act="dup">복제 (바로 뒤)</button><button type="button" class="btn sm" data-act="del" style="color:var(--warn)">삭제</button></div></div>`;
+}
+function projected(){const a=axisSet(),add=a.axes.map(()=>0);S.segs.forEach(s=>s.axes.forEach(i=>{if(i<add.length)add[i]+=s.len*0.5}));return S.cur.map((v,i)=>Math.min(4,v+Math.floor(add[i]||0)))}
+function radarSVG(axes,cur,tgt,proj,dark,W){
+  const n=axes.length,cx=210,cy=200,R=140,pt=(i,v)=>{const a=(-90+i*360/n)*Math.PI/180;return [cx+R*v/4*Math.cos(a),cy+R*v/4*Math.sin(a)]};
+  const poly=vs=>vs.map((v,i)=>pt(i,v).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const LT=dark&&window.__LT;const g=LT?'#D5DAE3':dark?'#2A3140':'var(--line)',t=LT?'#14161B':dark?'#D5DAE3':'var(--ink)';
+  let s=`<svg viewBox="-40 0 500 400" ${W?`width="${W}" height="${W*.8}"`:''} aria-hidden="true">`;
+  [1,2,3,4].forEach(v=>s+=`<polygon points="${poly(Array(n).fill(v))}" fill="none" stroke="${g}"/>`);
+  axes.forEach((_,i)=>{const [x,y]=pt(i,4);s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${g}"/>`});
+  s+=`<polygon points="${poly(tgt)}" fill="${dark?'rgba(242,163,58,.12)':'none'}" stroke="${LT?'#B05E00':dark?'#F2A33A':'var(--warn)'}" stroke-width="2"/>`;
+  s+=`<polygon points="${poly(cur)}" fill="${LT?'rgba(10,115,137,.18)':dark?'rgba(79,209,232,.3)':'rgba(36,72,232,.28)'}" stroke="${LT?'#0A7389':dark?'#4FD1E8':'var(--acc)'}" stroke-width="2.5"/>`;
+  s+=`<polygon points="${poly(proj)}" fill="none" stroke="${LT?'#1A7240':dark?'#6FDB98':'var(--ok)'}" stroke-width="2" stroke-dasharray="6 4"/>`;
+  axes.forEach((a,i)=>{const [x,y]=pt(i,5);const anc=Math.abs(x-cx)<10?'middle':(x>cx?'start':'end');s+=`<text x="${x.toFixed(0)}" y="${(y+5).toFixed(0)}" text-anchor="${anc}" font-size="${dark?14:15}" font-weight="700" fill="${t}">${esc(a)}</text>`});
+  return s+'</svg>';
+}
+
+
+const DAYS=['월','화','수','목','금','토','일'];
+const KINDS={work:['직장·학교','#2A3140','#AEB6C4'],class:['학원 수업','#C2410C','#fff'],hw:['과제','#0F3A44','#4FD1E8'],etc:['기타','#2448E8','#fff']};
+function renderTT(){
+  const hrs=Array.from({length:19},(_,i)=>i+6);
+  $('ttGrid').innerHTML=S.tt.blocks.length?S.tt.blocks.map((b,i)=>`<div class="box" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px"><div class="chips">${DAYS.map((d,j)=>`<button type="button" class="chip" style="min-width:36px;justify-content:center;padding:0 8px" data-ttday="${i}:${j}" aria-pressed="${b.days.includes(j)}">${d}</button>`).join('')}</div><select aria-label="시작 시간" data-tt="${i}:s" style="width:auto">${hrs.map(h=>`<option ${h==b.s?'selected':''}>${h}</option>`).join('')}</select><span>~</span><select aria-label="끝 시간" data-tt="${i}:e" style="width:auto">${hrs.map(h=>`<option ${h==b.e?'selected':''}>${h}</option>`).join('')}</select><select aria-label="종류" data-tt="${i}:kind" style="width:auto">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${k===b.kind?'selected':''}>${v[0]}</option>`).join('')}</select><input aria-label="블록 이름" data-tt="${i}:label" value="${esc(b.label)}" placeholder="이름 (예: 3D 수업)" style="flex:1;min-width:140px"><button type="button" class="btn sm" data-ttdel="${i}" style="color:var(--warn)">삭제</button></div>`).join(''):'<div class="note">블록이 없습니다. ‘+ 블록 추가’로 직장 시간부터 넣어 보세요.</div>';
+  $('optGrid').innerHTML=S.tt.opts.map((o,i)=>`<div class="row" style="flex-wrap:nowrap;align-items:center"><button type="button" class="chip" data-opt="${i}" aria-pressed="${o.on}" style="min-width:64px;justify-content:center">${o.on?'선택':'미선택'}</button><input aria-label="반 ${i+1} 이름" data-p="tt.opts.${i}.l" value="${esc(o.l)}" placeholder="${['평일 저녁반','주말반','온라인 보충'][i]}"><input aria-label="반 ${i+1} 시간" data-p="tt.opts.${i}.t" value="${esc(o.t)}" placeholder="${['월·수·금 19:30–22:00','토 10:00–14:00','녹화 강의 상시'][i]}"></div>`).join('');
+}
+const ttHours=k=>S.tt.blocks.filter(b=>b.kind===k).reduce((a,b)=>a+Math.max(0,b.e-b.s)*b.days.length,0);
+/* ---------- 페이지 지도 · 점검 ---------- */
+function pageListBase(){
+  const IP=S.type==='ipsi',c=call(),a=axisSet(),proj=projected(),f=x=>(x||'').trim().length>0;
+  const empty=[];for(let m=1;m<=S.dur;m++)if(!S.segs.some(s=>m>=s.start&&m<s.start+s.len))empty.push(m);
+  const noR=S.segs.filter(s=>!f(s.reason)||!f(s.name)||!s.axes.length);
+  const gaps=a.axes.filter((_,i)=>a.target[i]>proj[i]&&S.cur[i]);
+  const L=[['표지',f(S.copy)&&f(S.info.name)&&f(S.info.cls),'헤드카피·이름·반/목표'],
+   ['상담 정리',SUMLAB[S.type].every(([k])=>f(S.sum[k+'_t']))&&f(S.sum.why),'4칸 + 배우려는 이유'],
+   ['강점',S.strengths.every(s=>f(s.t))&&f(S.ib.note),'강점 2 + 멘토 한마디']];
+  if(IP){L.push(['입시센터',f(S.fx.center),`‘${c}님은 이렇게’`,0,1]);if(new Date()<=new Date('2027-01-23T18:00:00+09:00'))L.push(['입시박람회',f(S.fx.fair),`‘${c}님은 이렇게’`,0,1])}
+  else L.push(['취업센터',S.fx.cf.every(x=>f(x.t)),'활용 3칸',0,1],['채용설명회',f(S.fx.fairJob),`‘${c}님은 이렇게’`,0,1],[isWeb()?'취업&데뷔작':'학생 혜택',true,'',0,1]);
+  L.push(['학생 관리',S.fx.care.length===5&&f(S.fx.careFor),`CHECK ${S.fx.care.length}/5 · 한 줄`,0,1],[isWeb()?'스펙업':'SBS라운지',f(S.fx.lounge),`‘${c}님은 이렇게’`,0,1],
+   ['능력치',S.cur.every(v=>v>0)&&!gaps.length,S.cur.every(v=>v>0)?(gaps.length?'과정 후에도 모자람: '+gaps.join(', '):''):'현재 단계 선택'],
+   ['채울 것',S.tofill.every(x=>f(x.t)&&x.seg),'3개 + 해결 단계'],
+   ['과정표',S.segs.length>0&&!empty.length&&f(S.info.start),empty.length?`빈 달 ${empty.length}개`:(S.info.start?'':'개강월 필요')],
+   ['단계별 설명',S.segs.length>0&&!noR.length,noR.length?`미완성 ${noR.length}개 (이름·능력치·이유)`:''],
+   ['시간표 체크',S.tt.blocks.some(b=>b.kind==='class'&&b.days.length)&&S.tt.opts.some(o=>o.on&&f(o.l)),'수업 블록 + 선택한 반'],
+   ['이렇게 공부합니다',S.segs.length>0&&f(S.study.for),'과정표 + 한 줄'],
+   ['이렇게 나옵니다',S.outputs.every(o=>f(o.t))&&S.goals.some(f),'결과물 3 · 목표 1개 이상'],
+   ['FAQ',S.faq.every(x=>f(x.q)&&f(x.a)),'질문·답 3개'],
+   ['다음 단계',S.next.every(n=>f(n.t))&&f(S.until),'4개 + 시점']);
+  return L;
+}
+function renderSide(){
+  const a=axisSet();$('radar').innerHTML=radarSVG(a.axes,S.cur,a.target,projected(),false);
+  const P=pageList(),n=P.filter(p=>p[1]).length;
+  $('map').innerHTML=P.map((p,i)=>`<li class="${p[1]?'ok':'no'}" data-mid="${p[3]}" title="눌러서 이 장 편집"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${p[0]}${p[4]?'<span class="tagf">고정값</span>':''}</span><span class="s">${p[1]?'✓':'!'}</span>${!p[1]&&p[2]?`<span class="d">${esc(p[2])}</span>`:''}</li>`).join('');
+  $('pcount').textContent=`${P.length}장`;$('mbar').style.width=(n/P.length*100)+'%';$('mtxt').textContent=`${n} / ${P.length}`;
+}
+function renderAll(){ensureDeck();fillInputs();renderTT();renderGantt();renderSide();renderTpl();renderPresets();save();renderDeck()}
+const soft=()=>{renderSide();save()};
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sumchip){const k=b.dataset.sumchip+'_t',v=b.dataset.v,cur=String(S.sum[k]||'').trim();S.sum[k]=cur?(cur.includes(v)?cur:cur+' · '+v):v;fillInputs();soft();return}
+  if(b.dataset.studyt!==undefined){S.study.for=STUDYT[+b.dataset.studyt];fillInputs();soft();const el=document.querySelector('[data-k="study.for"]');if(el){el.focus();const i=el.value.indexOf('___');if(i>=0)el.setSelectionRange(i,i+3)}return}
+  if(b.dataset.outseg){const n=b.dataset.outseg,sg=S.segs.find(x=>x.name===n);const i=S.outputs.findIndex(o=>!String(o.t||'').trim());if(i<0){toast('결과물 3칸이 다 찼습니다 · 하나를 비우고 다시 고르세요');return}S.outputs[i].t=n.replace(/^[^–-]*[–-]\s*/,'')||n;S.outputs[i].d=sg&&sg.content?sg.content:'';fillInputs();soft();return}
+  if(b.dataset.outpre!==undefined){const OP=(OUTP[S.major||'game']||OUTP.game)[S.type][+b.dataset.outpre];const i=S.outputs.findIndex(o=>!String(o.t||'').trim());if(i<0){toast('결과물 3칸이 다 찼습니다 · 하나를 비우고 다시 고르세요');return}S.outputs[i].t=OP[0];S.outputs[i].d=OP[1];fillInputs();soft();return}
+  if(b.dataset.outclr!==undefined){const i=+b.dataset.outclr;S.outputs[i].t='';S.outputs[i].d='';if(S.img)delete S.img['o'+i];fillInputs();soft();return}
+  if(b.dataset.goalpre){const v=b.dataset.goalpre;if(S.goals.includes(v))return;if(!pushEmpty(S.goals,v)){toast('목표 3칸이 다 찼습니다');return}fillInputs();soft();return}
+  if(b.dataset.imgdel){if(S.img)delete S.img[b.dataset.imgdel];fillInputs();soft();return}
+});
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!t.dataset.img||!t.files||!t.files[0])return;
+  try{const d=await putImg(await readImg(t.files[0]));S.img=S.img||{};S.img[t.dataset.img]=d;fillInputs();try{save()}catch(x){}soft();toast('사진을 넣었습니다')}catch(x){toast('사진을 불러오지 못했습니다')}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.k){setK(t.dataset.k,t.value);if(t.dataset.k==='info.start')renderGantt();soft();return}
+  if(t.dataset.p){setK(t.dataset.p,t.value);if(/^fx\./.test(t.dataset.p)===false&&t.dataset.p.startsWith('marks'))save();soft();return}
+  if(t.dataset.e){const s=segById(S.sel);if(!s)return;const k=t.dataset.e;
+    if(k==='start'||k==='len'){const v=Math.max(1,parseInt(t.value)||1);const ns=k==='start'?v:s.start,nl=k==='len'?v:s.len;if(free(s.course,ns,nl,s.id)){s.start=ns;s.len=nl;const f=document.activeElement.dataset.e;renderGantt();const el=document.querySelector(`[data-e=${f}]`);if(el)el.focus()}soft();return}
+    s[k]=t.value;if(k==='reason')t.style.cssText=t.value.trim()?'':'border-color:var(--warn);background:var(--warn-soft)';
+    const b=document.querySelector(`.gseg[data-seg="${s.id}"]`);if(b)b.innerHTML=`${esc(s.name||'이름 없음')}<small>${s.len}개월${s.reason.trim()?'':' · 이유 미작성'}</small>`;
+    if(k==='name')renderFill();soft()}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='f-dept'){S.dept=t.value;S.cur=[];S.segs.forEach(s=>s.axes=[]);renderDept();renderGantt();soft();toast('학과가 바뀌어 능력치를 다시 고르세요');return}
+  if(t.dataset.fillseg!==undefined){S.tofill[+t.dataset.fillseg].seg=t.value;soft();return}
+  if(t.dataset.faqpick!==undefined&&t.value!==''){const i=+t.dataset.faqpick,b=FAQ_BANK[S.type][+t.value];S.faq[i]={q:b[0],a:b[1]};renderFaq();soft();return}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.major){const nm=b.dataset.major;if((S.major||'game')===nm)return;save();S=loadType(S.type,nm)||fresh(S.type,nm);CUR=null;renderAll();toast(MAJ[nm].l+' 상담으로 바꿨습니다 · 이전 내용은 그대로 저장돼 있습니다');return}
+  if(b.dataset.type){const nt=b.dataset.type;if(S.type===nt)return;save();S=loadType(nt,S.major||'game')||fresh(nt,S.major||'game');CUR=null;renderAll();toast((nt==='ipsi'?'진학':'취업')+' 상담으로 바꿨습니다 · 이전 내용은 그대로 저장돼 있습니다');return}
+  if(b.dataset.course){const c=b.dataset.course;if(S.courses.includes(c)){if(S.segs.some(s=>s.course===c)){if(b.dataset.arm!=='1'){b.dataset.arm='1';toast('칠한 단계가 있습니다 · 한 번 더 누르면 함께 지웁니다');setTimeout(()=>delete b.dataset.arm,3000);return}S.segs=S.segs.filter(s=>s.course!==c)}S.courses=S.courses.filter(x=>x!==c)}else S.courses.push(c);renderDept();renderGantt();soft();return}
+  if(b.dataset.ax!==undefined){S.cur[+b.dataset.ax]=+b.dataset.v;renderAxes();soft();return}
+  if(b.dataset.seg){S.sel=S.sel===b.dataset.seg?null:b.dataset.seg;renderGantt();return}
+  if(b.dataset.eax!==undefined){const s=segById(S.sel),i=+b.dataset.eax;s.axes=s.axes.includes(i)?s.axes.filter(x=>x!==i):s.axes.concat(i);b.setAttribute('aria-pressed',s.axes.includes(i));soft();return}
+  if(b.dataset.dur){setDur(+b.dataset.dur);return}
+  if(b.dataset.chk){addCare(b.dataset.chk);return}
+  if(b.dataset.unslot!==undefined){S.fx.care.splice(+b.dataset.unslot,1);renderFx();soft();return}
+  if(b.dataset.act){const s=segById(S.sel),a=b.dataset.act;
+    if(a==='close'){S.sel=null;renderGantt();return}if(!s)return;
+    if(a==='del'){S.segs=S.segs.filter(x=>x.id!==s.id);S.sel=null;S.tofill.forEach(f=>{if(f.seg===s.id)f.seg=''});renderGantt();soft();return}
+    if(a.startsWith('mv:')){const d=+a.split(':')[1];if(free(s.course,s.start+d,s.len,s.id)){s.start+=d;renderGantt();soft()}else toast('옮길 자리가 없습니다');return}
+    if(a==='dup'){let st=s.start+s.len;if(st+s.len-1>S.dur)setDur(Math.min(36,st+s.len-1),true);while(st<=S.dur&&!free(s.course,st,s.len))st++;if(!free(s.course,st,s.len)){toast('뒤에 빈 자리가 없습니다');return}const n={...s,id:'s'+Date.now(),start:st,axes:s.axes.slice(),reason:''};S.segs.push(n);S.sel=n.id;renderGantt();soft();toast('복제했습니다 · 이유는 새로 써주세요');return}
+  }
+});
+function addCare(id){if(S.fx.care.includes(id)){toast('이미 넣은 블록입니다');return}if(S.fx.care.length>=5){toast('5칸이 다 찼습니다 · 하나를 빼고 넣으세요');return}S.fx.care.push(id);renderFx();soft()}
+let armK='',armT=0;const arm=(k,m)=>{if(armK===k&&Date.now()-armT<3000){armK='';return true}armK=k;armT=Date.now();toast(m);return false};
+function setDur(n,quiet){n=Math.max(1,Math.min(36,n));const over=S.segs.filter(s=>s.start+s.len-1>n);if(over.length&&!quiet){if(!arm('dur',`${over.length}개 단계가 잘립니다 · 한 번 더 누르면 적용`))return;over.forEach(s=>{if(s.start>n)S.segs=S.segs.filter(x=>x!==s);else s.len=n-s.start+1})}S.dur=n;renderGantt();soft()}
+$('dMinus').onclick=()=>setDur(S.dur-1);$('dPlus').onclick=()=>setDur(S.dur+1);
+
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.tt){const [i,k]=t.dataset.tt.split(':');const b=S.tt.blocks[+i];b[k]=(k==='s'||k==='e')?+t.value:t.value;soft()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.tt&&t.dataset.tt.endsWith(':label')){S.tt.blocks[+t.dataset.tt.split(':')[0]].label=t.value;soft()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ttday){const [i,j]=b.dataset.ttday.split(':').map(Number);const d=S.tt.blocks[i].days;S.tt.blocks[i].days=d.includes(j)?d.filter(x=>x!==j):d.concat(j).sort();b.setAttribute('aria-pressed',S.tt.blocks[i].days.includes(j));soft();return}
+  if(b.dataset.ttdel!==undefined){S.tt.blocks.splice(+b.dataset.ttdel,1);renderTT();soft();return}
+  if(b.dataset.opt!==undefined){const o=S.tt.opts[+b.dataset.opt];o.on=!o.on;renderTT();soft();return}});
+$('ttAdd').onclick=()=>{S.tt.blocks.push({days:[0,2,4],s:19,e:22,kind:'class',label:''});renderTT();soft()};
+/* 칠하기 */
+let paint=null;
+function markSel(){document.querySelectorAll('.gc.sel').forEach(x=>x.classList.remove('sel'));if(!paint)return;const a=Math.min(paint.a,paint.b),b=Math.max(paint.a,paint.b);document.querySelectorAll(`.gc[data-c="${CSS.escape(paint.c)}"]`).forEach(x=>{const m=+x.dataset.m;if(m>=a&&m<=b)x.classList.add('sel')})}
+$('gantt').addEventListener('pointerdown',e=>{const c=e.target.closest('.gc');if(!c||!c.dataset.c)return;e.preventDefault();paint={c:c.dataset.c,a:+c.dataset.m,b:+c.dataset.m};markSel()});
+document.addEventListener('pointermove',e=>{if(!paint)return;const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.classList.contains('gc')&&el.dataset.c===paint.c){paint.b=+el.dataset.m;markSel()}});
+document.addEventListener('pointerup',()=>{if(!paint)return;const a=Math.min(paint.a,paint.b),len=Math.abs(paint.b-paint.a)+1,c=paint.c;paint=null;markSel();if(!free(c,a,len)){toast('이미 칠한 구간과 겹칩니다');return}const s={id:'s'+Date.now(),course:c,start:a,len,name:'',content:'',reason:'',axes:[]};S.segs.push(s);S.sel=s.id;renderGantt();soft();setTimeout(()=>document.querySelector('[data-e=name]')?.focus(),30)});
+/* CHECK 끌어넣기 */
+let dragChk=null;
+document.addEventListener('dragstart',e=>{const b=e.target.closest('[data-chk]');if(!b)return;dragChk=b.dataset.chk;try{e.dataTransfer.setData('text/plain',dragChk)}catch(_){}});
+document.addEventListener('dragover',e=>{const s=e.target.closest('.slot');if(s&&dragChk){e.preventDefault();s.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const s=e.target.closest('.slot');if(s)s.classList.remove('over')});
+document.addEventListener('drop',e=>{const s=e.target.closest('.slot');if(!s||!dragChk)return;e.preventDefault();addCare(dragChk);dragChk=null});
+/* 템플릿 */
+const loadT=()=>{try{return JSON.parse(localStorage.getItem(TKEY)||'{}')}catch(e){return {}}};
+function renderTpl(){$('tplSel').innerHTML='<option value="">내 템플릿 불러오기…</option>'+Object.keys(loadT()).map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}
+$('tplSave').onclick=()=>{if(!S.segs.length){toast('저장할 과정표가 없습니다');return}const name=`${MD().l} ${S.type==='ipsi'?'진학':'취업'} ${S.dur}개월 · ${S.courses.slice(0,2).join('+')}`;const t=loadT();t[name]={type:S.type,major:S.major||'game',dept:S.dept,courses:S.courses,dur:S.dur,segs:S.segs.map(s=>({...s,reason:''}))};try{localStorage.setItem(TKEY,JSON.stringify(t));renderTpl();toast(`‘${name}’ 저장`)}catch(e){toast('저장이 막혀 있습니다')}};
+$('tplSel').onchange=e=>{const t=loadT()[e.target.value];if(!t)return;Object.assign(S,{type:t.type,major:t.major||'game',dept:t.dept,courses:t.courses.slice(),dur:t.dur,segs:t.segs.map((s,i)=>({...s,id:'s'+Date.now()+i})),sel:null});renderAll();toast('불러왔습니다 · 이유는 새로 쓰세요')};
+$('bClear').onclick=()=>{if(!arm('clear','한 번 더 누르면 모두 비웁니다'))return;S=fresh(S.type,S.major||'game');renderAll()};
+$('bJson').onclick=async()=>{const o={...S};delete o.sel;try{await navigator.clipboard.writeText(JSON.stringify(o,null,1));toast('JSON을 복사했습니다')}catch(_){toast('복사가 막혀 있습니다')}};
+
+/* ---------- 예시 ---------- */
+const mk=(course,start,len,name,content,axes,reason)=>({id:'s'+start+'_'+course.length+'_'+len,course,start,len,name,content,axes,reason});
+function exA(){S=blank();Object.assign(S,{type:'ipsi',dept:'art',dur:12,weekly:'평일 저녁 수업 주 3회 + 토요일 실기 · 시험 기간 2주는 과제 중심으로 조정 · 놓친 수업은 보충 수업',
+ info:{name:'김도현',call:'도현',mentor:'한서준',date:'2026-11-24',start:'2026-12',cls:'게임원화 입시반'},
+ sum:{goal_t:'게임 콘텐츠 학과 수시 합격',goal_d:'캐릭터 원화 전공으로 진학, 실기 전형 희망',hist_t:'고2 · 미술 학원 경험 없음',hist_d:'태블릿으로 혼자 캐릭터를 그려 온 지 3년',life_t:'인문계 고2 · 내신 중위권',life_d:'평일 오후 5시 하교, 시험 기간 2주는 일정 조정 필요',cond_t:'평일 저녁 + 토요일',cond_d:'보호자와 함께 상담 · 12월 개강 희망',why:'① 실기 기본기 ② 대학별 포트폴리오 기준 ③ 면접 준비 — 이 세 가지를 로드맵의 중심에 둡니다.'},
+ courses:['기초/인체드로잉','캐릭터원화','입시프리미엄(게임원화)'],cur:[2,1,3,1,3],
+ segs:[mk('기초/인체드로잉',1,4,'실기 기본기','인체 구조·원근·명암, 매주 실기 테스트',[0,4],'혼자 그려 온 그림에서 형태가 흔들리는 부분을 먼저 잡아야 합니다'),mk('캐릭터원화',4,4,'캐릭터 설정','키워드 디자인, 3면도·설정 시트',[1,2],'도현님의 강점인 캐릭터 아이디어를 대학이 보는 형식으로 바꿉니다'),mk('입시프리미엄(게임원화)',7,3,'대학별 포트폴리오','대학 리스트업, 대학별 기준 맞춤 작품',[1,3],'지원 대학마다 평가 기준이 달라 맞춤 작품이 필요합니다'),mk('입시프리미엄(게임원화)',10,3,'면접·원서','모의면접, 포트폴리오 설명 연습',[3],'작품 의도를 말로 설명하는 연습이 아직 한 번도 없었습니다'),mk('기초/인체드로잉',8,3,'실기 시험 대비','제한 시간 실기 반복',[0],'실기 전형은 시간 안에 완성하는 힘이 합격을 가릅니다')],
+ marks:[{m:2,l:'입시박람회'},{m:10,l:'수시 원서'},{m:'',l:''}],
+ strengths:[{t:'캐릭터 아이디어',d:'3년간 혼자 그려 온 캐릭터가 수십 장 — 창의성은 이미 합격권에 가깝습니다'},{t:'꾸준함',d:'시험 기간에도 그림을 놓지 않은 성실도는 입시 성장 리포트의 핵심 항목입니다'}],
+ outputs:[{p:'PART 1',t:'실기 작품',d:'제한 시간 인체·배경 실기'},{p:'PART 2',t:'캐릭터 설정 시트',d:'3면도·컬러칩·설정 문구'},{p:'PART 3',t:'대학별 맞춤 작품',d:'지원 대학 기준에 맞춘 완성작'}],goals:['게임 콘텐츠 학과','게임 그래픽·원화 전공','실기 우수자 전형'],
+ fx:{center:'입시프리미엄반으로 학부모 설명회 · 대학 리스트업 · 성취도 리포트까지 함께 받습니다.',fair:'개강 2개월 차(2027.1)에 참가해 대학 입학처를 직접 만나고 목표 대학 3곳을 좁힙니다 · 광주점 참가 방법은 별도 안내',cf:[{t:'',d:''},{t:'',d:''},{t:'',d:''}],fairJob:'',care:['CHECK 03','CHECK 06','CHECK 07','CHECK 02','CHECK 01'],careFor:'매달 입시 성장 리포트로 입학 시 대비 성장을 보호자께 보내드립니다.',lounge:'겨울방학 청소년 게임잼에서 팀으로 게임 한 편을 만들고, 그 과정을 포트폴리오와 면접 이야기로 씁니다.'},
+ copy:'낙서하던 공책이\n[합격 포트폴리오]가\n되기까지',sub:'도현님의 그림이 원하는 대학 실기실에 닿는 날까지 — 고3 수시',
+ faq:[0,1,2].map(i=>({q:FAQ_BANK.ipsi[i][0],a:FAQ_BANK.ipsi[i][1]})),next:[{t:'목표 대학 3곳 정하기',d:'박람회 전까지 관심 대학 리스트업'},{t:'12월 입시반 자리 확보',d:'입시반 정원 10명'},{t:'개강 전 사전 과제',d:'인체 크로키 주 3장'},{t:'보호자 공유·확정',d:'이 자료를 보시고 12/1까지 결정'}],nextTitle:'수시 원서 날, 준비가 끝나 있도록',until:'수시 원서 접수'});
+ S.ib={note:'상담에서 도현님이 가장 오래 이야기한 건 직접 만든 캐릭터들이었습니다. 이 열정이 1년을 버티는 힘이 됩니다.'};S.study={for:'체크포인트마다 결과물을 보호자께 공유하고, 진도가 늦으면 다음 달 수업 전에 보충 수업으로 채웁니다.'};S.tt={blocks:[{days:[0,1,2,3,4],s:9,e:17,kind:'work',label:'학교'},{days:[0,2,4],s:19,e:22,kind:'class',label:'원화 수업'},{days:[5],s:13,e:17,kind:'class',label:'토요 실기'},{days:[1,3],s:19,e:21,kind:'hw',label:'과제 2h'}],opts:[{on:true,l:'평일 저녁반',t:'월·수·금 19:00–22:00'},{on:true,l:'토요 실기반',t:'토 13:00–17:00'},{on:false,l:'주말 종일반',t:'토·일 10:00–17:00'}],note:'중간·기말 2주 전부터는 평일 수업을 과제 중심으로 바꾸고, 토요 실기는 유지합니다.'};S.tofill=[{t:'실기 기본기',d:'인체·원근·명암에서 형태가 흔들립니다',seg:S.segs[0].id},{t:'대학 기준 포트폴리오',d:'작품은 있지만 대학이 보는 형식이 아닙니다',seg:S.segs[2].id},{t:'면접',d:'작품 의도를 말로 설명해 본 적이 없습니다',seg:S.segs[3].id}]}
+
+function exW(){S=blank();Object.assign(S,{type:'ipsi',major:'webtoon',dept:'wt',dur:12,weekly:'평일 저녁 수업 주 2회 + 토요일 원고 · 시험 기간 2주는 콘티 과제 중심으로 조정 · 놓친 수업은 보충 수업',
+ info:{name:'박서연',call:'서연',mentor:'한서준',date:'2026-11-25',start:'2026-12',cls:'웹툰 입시반'},
+ sum:{goal_t:'웹툰·만화 학과 수시 합격',goal_d:'실기·포트폴리오 전형으로 웹툰학과 진학 희망',hist_t:'고2 · 그림 학원 경험 없음',hist_d:'휴대폰으로 4컷 일상툰을 2년째 SNS에 올림',life_t:'인문계 고2 · 내신 중위권',life_d:'평일 오후 5시 하교, 시험 기간 2주는 조정 필요',cond_t:'평일 저녁 + 토요일',cond_d:'보호자와 함께 상담 · 12월 개강 희망',why:'① 드로잉 기본기 ② 한 화 분량 원고 완성 ③ 대학별 포트폴리오와 면접 — 이 세 가지를 로드맵의 중심에 둡니다.'},
+ courses:['웹툰드로잉 기초','웹툰 시나리오','웹툰 콘티 작화','입시프리미엄(웹툰)'],cur:[2,3,3,1,3],
+ segs:[mk('웹툰드로잉 기초',1,3,'드로잉 기본기','클립스튜디오, 얼굴·이목구비, 인체·원근 기초',[0],'휴대폰으로만 그려 온 그림을 태블릿과 연재 툴로 옮기며 형태부터 잡습니다'),mk('웹툰 시나리오',4,3,'캐릭터·로그라인','소재 찾기, 로그라인, 매력적인 주인공·빌런 만들기',[1,2],'서연님의 강점인 이야기 감각을 대학이 보는 콘티 형식으로 바꿉니다'),mk('웹툰 콘티 작화',7,2,'1화 원고','콘티 작업, 캐릭터·배경 스케치, 웹툰 1화 제작',[0,1],'완성된 원고 한 편이 있어야 포트폴리오의 중심이 생깁니다'),mk('입시프리미엄(웹툰)',8,3,'대학별 포트폴리오','대학 리스트업, 줄거리·제작 의도·캐릭터 시트 정리',[1,2,3],'지원 대학마다 요구하는 구성이 달라 맞춤 정리가 필요합니다'),mk('입시프리미엄(웹툰)',11,2,'면접·실기 고사','자기소개서·면접 특강, 실기 고사 시뮬레이션',[3],'작품 의도를 말로 설명하는 연습을 아직 해 본 적이 없습니다'),mk('웹툰드로잉 기초',4,3,'컷 구성·실기','연출에 따른 컷 구성, 주 1회 시간 제한 실기',[0,4],'실기 고사는 시간 안에 완성하는 힘이 필요합니다')],
+ marks:[{m:2,l:'입시박람회'},{m:10,l:'수시 원서'},{m:'',l:''}],
+ strengths:[{t:'이야기 감각',d:'2년간 올린 일상툰에서 컷마다 웃음 포인트를 만드는 감각이 보입니다'},{t:'꾸준함',d:'주 1회 연재를 2년 동안 멈추지 않은 성실도는 입시 성장 리포트의 핵심 항목입니다'}],
+ outputs:[{p:'PART 1',t:'캐릭터 시트',d:'주인공·조연 설정과 세계관 정리'},{p:'PART 2',t:'1화 완성 원고',d:'콘티부터 채색까지 연재 포맷 원고'},{p:'PART 3',t:'대학별 포트폴리오',d:'줄거리·제작 의도를 담은 제출본'}],goals:['웹툰·만화 학과','애니메이션·콘텐츠 학과','실기 우수자 전형'],
+ fx:{center:'입시프리미엄반으로 대학 리스트업 · 입시 성장 리포트 · 모의면접까지 함께 받습니다.',fair:'개강 2개월 차(2027.1)에 참가해 웹툰학과 교수님께 포트폴리오 방향을 직접 묻고 목표 대학 3곳을 좁힙니다.',cf:[{t:'',d:''},{t:'',d:''},{t:'',d:''}],fairJob:'',care:['CHECK 03','CHECK 06','CHECK 07','CHECK 02','CHECK 01'],careFor:'매달 입시 성장 리포트로 개강 시점 대비 성장을 보호자께 보내드립니다.',lounge:'릴레이 세미나에서 연재 작가의 이야기를 듣고, 1화 원고를 학원 연계 공모전에도 냅니다.'},
+ copy:'휴대폰 속 일상툰이\n[합격 원고]가\n되기까지',sub:'서연님의 이야기가 원하는 대학 실기실에 닿는 날까지 — 고3 수시',
+ faq:[0,1,2].map(i=>({q:FAQ_BANK.ipsi[i][0],a:FAQ_BANK.ipsi[i][1]})),next:[{t:'목표 대학 3곳 정하기',d:'박람회 전까지 관심 대학 리스트업'},{t:'12월 입시반 자리 확보',d:'입시반 정원 10명'},{t:'개강 전 사전 과제',d:'좋아하는 웹툰 1화 컷 분석'},{t:'보호자 공유·확정',d:'이 자료를 보시고 12/1까지 결정'}],nextTitle:'수시 원서 날, 원고가 끝나 있도록',until:'수시 원서 접수'});
+ S.ib={note:'상담에서 서연님이 가장 오래 이야기한 건 직접 만든 일상툰 캐릭터였습니다. 이 이야기 감각이 포트폴리오의 중심이 됩니다.'};S.study={for:'체크포인트마다 원고를 보호자께 공유하고, 진도가 늦으면 다음 달 수업 전에 보충 수업으로 채웁니다.'};S.tt={blocks:[{days:[0,1,2,3,4],s:9,e:17,kind:'work',label:'학교'},{days:[1,3],s:19,e:22,kind:'class',label:'웹툰 수업'},{days:[5],s:13,e:17,kind:'class',label:'토요 원고'},{days:[0,4],s:19,e:21,kind:'hw',label:'콘티 과제'}],opts:[{on:true,l:'평일 저녁반',t:'화·목 19:00–22:00'},{on:true,l:'토요 원고반',t:'토 13:00–17:00'},{on:false,l:'주말 종일반',t:'토·일 10:00–17:00'}],note:'중간·기말 2주 전부터는 평일 수업을 콘티 과제 중심으로 바꾸고, 토요 원고는 유지합니다.'};S.tofill=[{t:'드로잉 기본기',d:'인체·배경에서 형태가 흔들립니다',seg:S.segs[0].id},{t:'완성 원고',d:'4컷은 많지만 한 화 분량 원고가 없습니다',seg:S.segs[2].id},{t:'면접',d:'작품 의도를 말로 설명해 본 적이 없습니다',seg:S.segs[4].id}]}
+
+function exN(){S=blank();Object.assign(S,{type:'job',major:'novel',dept:'wn',dur:12,weekly:'평일 저녁 수업 주 2회 · 주말 집필 4~5시간 · 야근으로 놓친 수업은 보충 수업',
+ info:{name:'정민우',call:'민우',mentor:'한서준',date:'2026-11-25',start:'2026-12',cls:'웹소설 작가 데뷔'},
+ sum:{goal_t:'웹소설 작가 데뷔 · 계약',goal_d:'현대 판타지 장르로 플랫폼 연재 계약',hist_t:'국문과 졸업 · 회사원 4년',hist_d:'무료 연재 사이트에 20화까지 올리다 멈춤',life_t:'평일 9~6시 근무',life_d:'퇴근 후 8시 이후 가능 · 광주 북구 거주',cond_t:'평일 저녁반 · 12개월',cond_d:'직장은 유지, 1년 안에 투고 원고 완성',why:'① 연재가 끝까지 가는 플롯 ② 장르 트렌드에 맞는 기획 ③ 투고·계약 — 이 세 가지를 로드맵의 중심에 둡니다.'},
+ courses:['웹소설1 (구조·세계관)','웹소설2 (인과·캐릭터)','웹소설3 (묘사·시놉시스)','단편소설 POD 출판','웹소설 포트폴리오반'],cur:[3,2,1,2,1,1],
+ segs:[mk('웹소설1 (구조·세계관)',1,3,'구조·세계관','소설 구조, 기본 문장, 세계관·도입부 기획',[0,1],'혼자 쓰던 문장을 웹소설 구조에 맞추고 도입부부터 다시 설계합니다'),mk('웹소설2 (인과·캐릭터)',4,3,'인과·캐릭터','인과관계, 입체적인 캐릭터와 갈등',[2,3],'20화에서 멈춘 이유가 인과와 갈등 설계 부족이었습니다'),mk('웹소설3 (묘사·시놉시스)',7,3,'묘사·시놉시스','묘사력, 서스펜스 연출, 시놉시스·기획서 작성',[4,5],'PD가 먼저 읽는 건 기획서와 첫 화의 긴장감입니다'),mk('단편소설 POD 출판',4,4,'단편 POD 출판','기획출판 이해, 3막구조 단편 기획·집필·출판',[2,0,4],'완성작 한 편을 실제로 출판해 끝까지 쓰는 경험을 만듭니다'),mk('웹소설 포트폴리오반',10,3,'포트폴리오·투고','작품 기획서와 개인 원고 정리, 투고 준비',[5,1,3],'원고를 들고 어디에 어떻게 보낼지가 데뷔를 가릅니다')],
+ marks:[{m:5,l:'채용설명회'},{m:10,l:'첫 투고'},{m:'',l:''}],
+ strengths:[{t:'문장력',d:'국문과 전공과 4년 실무 글쓰기로 문장은 이미 안정적입니다'},{t:'완주 의지',d:'20화까지 혼자 쓴 경험이 있어 연재의 무게를 알고 시작합니다'}],
+ outputs:[{p:'PART 1',t:'작품 기획서·시놉시스',d:'세계관·인물 설정까지 담은 기획'},{p:'PART 2',t:'단편 POD 출판작',d:'기획부터 출판까지 끝낸 한 편'},{p:'PART 3',t:'개인 작품 원고',d:'공모전·출판사 투고용 원고'}],goals:['웹소설 작가 (연재 계약)','노블코믹스 각색 작가','웹소설 PD·편집자'],
+ fx:{center:'',fair:'',cf:[{t:'5개월 차 · 채용설명회',d:'작가컴퍼니 등 참여 기업에 기획서를 보여주고 방향을 점검'},{t:'10개월 차 · 첫 투고',d:'포트폴리오반에서 정리한 원고로 공모전·출판사 투고'},{t:'계약 검토',d:'계약 조건을 담당자와 함께 확인'}],fairJob:'5개월 차, 기획서와 초반 원고를 들고 참가해 출판사·스튜디오 담당자에게 피드백을 받습니다.',care:['CHECK 04','CHECK 05','CHECK 08','CHECK 02','CHECK 03'],careFor:'야근으로 빠진 수업은 보충 수업으로 채우고, 매주 원고 피드백으로 집필 속도를 확인합니다.',lounge:'릴레이 세미나에서 PD의 기준을 듣고, 학원 연계 공모전에 투고 원고를 냅니다.'},
+ copy:'멈춰 있던 20화가,\n[연재 계약]으로\n이어지도록',sub:'민우님의 이야기가 플랫폼에 올라가는 날까지 — 12개월',
+ faq:[0,1,2].map(i=>({q:FAQ_BANK.job[i][0],a:FAQ_BANK.job[i][1]})),next:[{t:'연재할 장르 확정',d:'현대 판타지 중심으로'},{t:'12월 저녁반 자리 확보',d:'정원 10명 내외'},{t:'개강 전 사전 과제',d:'멈춘 20화 다시 읽고 문제점 3개'},{t:'투고 목표일 정하기',d:'10개월 차 첫 투고'}],nextTitle:'퇴근 후 첫 수업까지, 이렇게 준비해요',until:'첫 연재'});
+ S.ib={note:'상담에서 민우님이 가장 오래 이야기한 건 멈춘 20화의 다음 이야기였습니다. 끝내고 싶은 마음이 1년을 버티는 힘이 됩니다.'};S.study={for:'매주 원고 피드백으로 집필 속도를 확인하고, 야근으로 빠진 진도는 보충 수업으로 채웁니다.'};S.tt={blocks:[{days:[0,1,2,3,4],s:9,e:18,kind:'work',label:'회사'},{days:[1,3],s:19,e:22,kind:'class',label:'웹소설 수업'},{days:[5],s:10,e:15,kind:'hw',label:'주말 집필'},{days:[6],s:14,e:16,kind:'hw',label:'퇴고'}],opts:[{on:true,l:'평일 저녁반',t:'화·목 19:00–22:00'},{on:false,l:'주말반',t:'토 10:00–17:00'},{on:true,l:'온라인 보충',t:'놓친 수업 녹화 강의'}],note:'마감 주간에는 놓친 수업을 보충 수업으로 채우고, 주말 집필로 분량을 맞춥니다.'};S.tofill=[{t:'인과·플롯',d:'20화 이후 이야기가 설계되지 않았습니다',seg:S.segs[1].id},{t:'기획서·시놉시스',d:'작품을 한 장으로 설명해 본 적이 없습니다',seg:S.segs[2].id},{t:'투고·계약',d:'어디에 어떻게 보내야 할지 모릅니다',seg:S.segs[4].id}]}
+
+function exWJ(){S=blank();Object.assign(S,{type:'job',major:'webtoon',dept:'studio',dur:7,weekly:'평일 낮 수업 주 3회 · 수업 없는 날 과제 3~4시간 · 놓친 수업은 보충 수업',
+ info:{name:'최하은',call:'하은',mentor:'한서준',date:'2026-11-26',start:'2026-12',cls:'웹툰 스튜디오 작화'},
+ sum:{goal_t:'웹툰 스튜디오 작화 파트 취업',goal_d:'선화·채색 파트로 스튜디오에 들어가 실무를 배우고 싶음',hist_t:'시각디자인 졸업 · 손그림 위주',hist_d:'일러스트 습작은 많지만 웹툰 작업 방식과 디지털 채색은 처음',life_t:'구직 중 · 평일 낮 가능',life_d:'아르바이트는 주말에만, 광주 서구 거주',cond_t:'평일 낮반 · 7개월',cond_d:'빨리 포트폴리오를 만들어 상반기 채용에 지원하고 싶음',why:'① 웹툰 작업 방식 익히기 ② 마감을 지키는 작업 속도 ③ 스튜디오에 낼 포트폴리오 완성'},
+ courses:['도구·기초 드로잉','손·발 구조','인체 동세','액션 손동작','캐릭터 선화','모작·채색','표지 일러스트','스튜디오 포트폴리오반'],cur:[3,2,2,2,2,2],
+ segs:[mk('도구·기초 드로잉',1,1,'도구·기초 드로잉','포토샵·타블렛 적응, 도형·관찰·구도·인체',[0],'손그림만 해 와서 디지털 도구부터 손에 익혀야 합니다'),mk('손·발 구조',2,1,'손·발 구조','도형을 활용한 손발 구조 이해·실습',[1,0],'일러스트에서 가장 많이 피해 온 부분이 손과 발이었습니다'),mk('인체 동세',2,2,'인체 동세','도형화한 인체로 다양한 동세 그리기',[1],'웹툰은 정면 컷보다 움직이는 컷이 훨씬 많습니다'),mk('액션 손동작',3,1,'액션 손동작','도구·물체를 쥔 손, 액션 동작',[1,2],'스튜디오 테스트에 자주 나오는 장면입니다'),mk('캐릭터 선화',4,3,'캐릭터 선화','다양한 얼굴·의상, 콘셉트 캐릭터 선화',[2,5],'작화 파트 채용의 첫 기준이 선화입니다'),mk('모작·채색',5,3,'모작·채색','색감과 빛 표현, 드로잉·채색 실습',[3],'디지털 채색은 처음이라 모작으로 기준을 잡습니다'),mk('표지 일러스트',6,1,'표지 일러스트','웹소설·웹툰 표지 모작·창작',[3,4],'완성도 높은 한 장이 포트폴리오의 첫 장이 됩니다'),mk('스튜디오 포트폴리오반',7,1,'포트폴리오 정리','지원 분야별 작업물 정리, 지원 시점 상담',[4,5],'스튜디오마다 보는 작업물이 달라 맞춤 정리가 필요합니다')],
+ marks:[{m:5,l:'채용설명회'},{m:7,l:'상반기 지원'},{m:'',l:''}],
+ strengths:[{t:'관찰력',d:'시각디자인 전공으로 쌓은 구도와 색 감각은 채색 파트에서 바로 쓰입니다'},{t:'성실한 습작',d:'매주 일러스트를 한 장씩 올려 온 꾸준함은 마감이 있는 스튜디오 일에 맞습니다'}],
+ outputs:[{p:'PART 1',t:'캐릭터 선화',d:'콘셉트 캐릭터 선화 세트'},{p:'PART 2',t:'채색 작업물',d:'빛과 색을 표현한 채색 결과물'},{p:'PART 3',t:'표지 일러스트',d:'웹소설·웹툰 표지 작업'}],goals:['웹툰 스튜디오 작화 어시스턴트','배경·채색·후반 작업','콘텐츠 일러스트'],
+ fx:{center:'',fair:'',cf:[{t:'5개월 차 · 채용설명회',d:'선화 작업물로 참여 기업에 방향 점검'},{t:'7개월 차 · 포트폴리오',d:'지원 분야별로 작업물 정리'},{t:'지원·면접',d:'테스트 작화 준비'}],fairJob:'5개월 차, 선화 작업물을 들고 참가해 스튜디오 담당자에게 피드백을 받습니다.',care:['CHECK 03','CHECK 04','CHECK 05','CHECK 08','CHECK 02'],careFor:'매주 작업 시간을 기록해 마감 속도를 확인하고, 빠진 수업은 보충 수업으로 채웁니다.',lounge:'릴레이 세미나에서 스튜디오 PD가 보는 기준을 듣고, 포트폴리오 방향을 잡습니다.'},
+ copy:'손으로 그리던 그림이,\n[스튜디오의 작화]가\n되기까지',sub:'하은님의 선이 연재 원고 위에 올라가는 날까지 — 7개월',
+ faq:[0,1,2].map(i=>({q:FAQ_BANK.job[i][0],a:FAQ_BANK.job[i][1]})),next:[{t:'지원할 파트 정하기',d:'선화·채색 중 먼저 집중할 파트'},{t:'12월 평일 낮반 자리 확보',d:'정원 10명 내외'},{t:'개강 전 사전 과제',d:'좋아하는 웹툰 3컷 모작'},{t:'채용 일정 확인',d:'상반기 지원 시점 함께 체크'}],nextTitle:'첫 수업 전까지, 이렇게 준비해요',until:'상반기 지원'});
+ S.ib={note:'상담에서 하은님이 가장 오래 이야기한 건 매주 올려 온 일러스트였습니다. 그 꾸준함이 마감을 지키는 힘이 됩니다.'};S.study={for:'매주 작업 시간을 기록해 담당 강사에게 피드백받고, 6개월 차까지 표지 일러스트를 완성합니다.'};S.tt={blocks:[{days:[0,2,4],s:13,e:17,kind:'class',label:'작화 수업'},{days:[1,3],s:13,e:17,kind:'hw',label:'과제'},{days:[5,6],s:10,e:18,kind:'work',label:'아르바이트'}],opts:[{on:true,l:'평일 낮반',t:'월·수·금 13:00–17:00'},{on:false,l:'평일 저녁반',t:'화·목 19:00–22:00'},{on:true,l:'보충 수업',t:'놓친 수업 보강'}],note:'채용 공고가 몰리는 시기에는 과제를 줄이고 포트폴리오 정리에 시간을 씁니다.'};S.tofill=[{t:'인체·동세',d:'손발과 움직이는 인체를 피해 왔습니다',seg:S.segs[2].id},{t:'디지털 채색',d:'채색은 손그림으로만 해 봤습니다',seg:S.segs[5].id},{t:'작업 속도',d:'마감 기준으로 작업해 본 적이 없습니다',seg:S.segs[7].id}]}
+
+function exNI(){S=blank();Object.assign(S,{type:'ipsi',major:'novel',dept:'cw',dur:6,weekly:'평일 저녁 수업 주 2회 + 토요일 모의 실기 · 시험 기간 2주는 첨삭 과제 중심',
+ info:{name:'윤서아',call:'서아',mentor:'한서준',date:'2026-11-26',start:'2027-03',cls:'문예창작 입시반'},
+ sum:{goal_t:'문예창작과 수시 합격',goal_d:'실기 전형으로 문예창작과 진학, 청강대 웹소설 실기도 함께 준비',hist_t:'고2 · 백일장 입상 1회',hist_d:'학교 문예부에서 단편을 써 왔지만 제한 시간 실기는 처음',life_t:'인문계 고2 · 내신 중상위',life_d:'평일 오후 5시 하교, 중간·기말 2주는 조정 필요',cond_t:'평일 저녁 + 토요일',cond_d:'보호자와 함께 상담 · 3월 개강 희망',why:'① 제한 시간 안에 완성하기 ② 대학별 시제 대비 ③ 합평으로 문장 다듬기'},
+ courses:['기초·작품 분석','백일장·공모전','조건·약점 점검','대학별 실기','실전·시간 배분','모의 실기·보완','입시프리미엄(웹소설)'],cur:[2,1,2,1,3],
+ segs:[mk('기초·작품 분석',1,1,'기초·작품 분석','50분 초단편 쓰기, 국내외 단편 분석',[0,2],'좋은 단편이 어떻게 짜였는지 알아야 내 글이 보입니다'),mk('백일장·공모전',2,1,'백일장·공모전','수상작 분석, 원고지 작성, 창작과 합평',[1,2,4],'입상 경험을 실적으로 이어 가는 단계입니다'),mk('조건·약점 점검',3,1,'조건·약점 점검','까다로운 시제·조건 훈련, 60분 모의 실기',[0],'조건을 놓치면 좋은 문장도 감점됩니다'),mk('대학별 실기',4,1,'대학별 실기','대학별 시제·합격작 분석, 제시어 구상',[0,1,2],'대학마다 시제 스타일이 다릅니다'),mk('실전·시간 배분',5,1,'실전·시간 배분','90분 각색 모의 실기, 시간 배분',[0,4],'제한 시간 실기는 처음이라 시간 감각을 만들어야 합니다'),mk('모의 실기·보완',6,1,'모의 실기·보완','120분 모의 실기 반복, 취약점 다시 쓰기',[0,1,2],'마지막 달은 약점만 집중해서 다시 씁니다'),mk('입시프리미엄(웹소설)',3,4,'면접·자기소개서','자기소개서·면접 특강, 대학 리스트업',[3,1],'작품 의도를 말로 설명하는 연습이 필요합니다')],
+ marks:[{m:1,l:'입시박람회'},{m:6,l:'수시 원서'},{m:'',l:''}],
+ strengths:[{t:'문장 감각',d:'문예부에서 써 온 단편에서 장면을 짧고 선명하게 끊는 감각이 보입니다'},{t:'입상 경험',d:'백일장 입상 1회는 포트폴리오의 첫 실적이 됩니다'}],
+ outputs:[{p:'PART 1',t:'창작 원고',d:'대학별 시제에 맞춘 작품'},{p:'PART 2',t:'모의 실기 원고',d:'제한 시간 안에 쓴 실기 원고'},{p:'PART 3',t:'첨삭·합평 기록',d:'강점과 약점을 정리한 기록'}],goals:['문예창작과','청강대 웹소설','실기 전형'],
+ fx:{center:'입시프리미엄반으로 대학 리스트업 · 입시 성장 리포트 · 모의면접까지 함께 받습니다.',fair:'개강 첫 달에 참가해 문예창작과 교수님께 실기 방향을 직접 묻고 목표 대학을 좁힙니다.',cf:[{t:'',d:''},{t:'',d:''},{t:'',d:''}],fairJob:'',care:['CHECK 03','CHECK 06','CHECK 07','CHECK 02','CHECK 01'],careFor:'매달 입시 성장 리포트로 개강 시점 대비 성장을 보호자께 보내드립니다.',lounge:'공모전 정보를 담당 강사와 함께 골라, 백일장·공모전 실적을 하나 더 만듭니다.'},
+ copy:'문예부의 단편이\n[합격 원고]가\n되기까지',sub:'서아님의 문장이 원하는 대학 실기실에 닿는 날까지 — 고3 수시',
+ faq:[0,1,2].map(i=>({q:FAQ_BANK.ipsi[i][0],a:FAQ_BANK.ipsi[i][1]})),next:[{t:'목표 대학 3곳 정하기',d:'박람회에서 시제 스타일 확인'},{t:'3월 입시반 자리 확보',d:'입시반 정원 10명'},{t:'개강 전 사전 과제',d:'좋아하는 단편 1편 분석'},{t:'보호자 공유·확정',d:'이 자료를 보시고 결정'}],nextTitle:'수시 원서 날, 원고가 끝나 있도록',until:'수시 원서 접수'});
+ S.ib={note:'상담에서 서아님이 가장 오래 이야기한 건 문예부에서 쓴 단편이었습니다. 그 문장 감각이 실기의 무기가 됩니다.'};S.study={for:'체크포인트마다 원고를 보호자께 공유하고, 진도가 늦으면 보충 수업으로 채웁니다.'};S.tt={blocks:[{days:[0,1,2,3,4],s:9,e:17,kind:'work',label:'학교'},{days:[1,3],s:19,e:22,kind:'class',label:'문예창작 수업'},{days:[5],s:10,e:13,kind:'class',label:'모의 실기'},{days:[0,4],s:19,e:21,kind:'hw',label:'첨삭 과제'}],opts:[{on:true,l:'평일 저녁반',t:'화·목 19:00–22:00'},{on:true,l:'토요 모의 실기',t:'토 10:00–13:00'},{on:false,l:'청강대 웹소설 실기',t:'상담 후 추가'}],note:'중간·기말 2주 전부터는 평일 수업을 첨삭 과제 중심으로 바꾸고, 토요 모의 실기는 유지합니다.'};S.tofill=[{t:'제한 시간 완성',d:'90분 안에 끝까지 써 본 적이 없습니다',seg:S.segs[4].id},{t:'대학별 시제',d:'대학마다 다른 시제 유형을 모릅니다',seg:S.segs[3].id},{t:'면접',d:'작품 의도를 말로 설명해 본 적이 없습니다',seg:S.segs[6].id}]}
+
+function exB(){S=blank();Object.assign(S,{type:'job',dept:'gfx',dur:12,weekly:'평일 저녁 수업 주 3회 · 주말 과제 3~4시간 · 야근으로 놓친 수업은 보충 수업',
+ info:{name:'이준호',call:'준호',mentor:'한서준',date:'2026-11-24',start:'2026-12',cls:'3D 캐릭터 모델러'},
+ sum:{goal_t:'게임 3D 캐릭터 모델러',goal_d:'서브컬처 게임의 캐릭터를 만드는 사람',hist_t:'경영학과 졸업 · 사무직 3년',hist_d:'블렌더 독학 6개월, 유튜브 따라 하기 수준',life_t:'평일 9~6시 근무',life_d:'퇴근 후 7시 이후 가능 · 광주 서구 거주',cond_t:'평일 저녁반 · 12개월',cond_d:'1년 안에 지원 가능한 포트폴리오, 직장은 유지',why:'① 툴을 제대로 배우기 ② 혼자서는 안 되는 포트폴리오 완성 ③ 비전공 경력 전환 — 이 세 가지를 로드맵의 중심에 둡니다.'},
+ courses:['3D캐릭터모델링','블렌더','팀프로젝트(게임개발)'],cur:[1,2,1,1,1,1],
+ segs:[mk('3D캐릭터모델링',1,2,'툴·형태 기초','3ds Max 화면 구성, 형태 관찰과 오브젝트 모델링',[0,1],'독학으로 생긴 습관을 정리하고 형태를 보는 눈부터 만듭니다'),mk('3D캐릭터모델링',3,3,'손맵 캐릭터','원화 기반 캐릭터 제작, UV·핸드페인팅 텍스처',[1,2],'첫 완성작이 있어야 서류를 낼 수 있습니다'),mk('블렌더',3,2,'블렌더 실무 정리','독학한 블렌더를 실무 파이프라인으로 정리',[1],'이미 아는 툴이라 짧게 정리하고 포트폴리오에 바로 씁니다'),mk('3D캐릭터모델링',6,4,'노말 캐릭터','ZBrush 스컬핑, 리토폴로지, Substance 텍스처',[3,2,0],'서브컬처 회사도 노말 작업 경험을 많이 봅니다'),mk('팀프로젝트(게임개발)',8,3,'팀 프로젝트','기획·원화·프로그래밍과 한 팀으로 게임 제작',[4,5],'비전공자에게 가장 부족한 협업 경험을 채웁니다'),mk('3D캐릭터모델링',10,3,'포트폴리오·지원','엔진 적용 렌더, 포트폴리오 편집, 모의면접',[5,4,3],'작업 의도를 설명하는 연습까지 해야 면접에서 경력 전환을 설득합니다')],
+ marks:[{m:5,l:'채용설명회'},{m:11,l:'지원 시작'},{m:'',l:''}],
+ strengths:[{t:'블렌더 독학 6개월',d:'툴을 혼자 익혀 본 경험이 있어 기초 수업 속도가 빠릅니다'},{t:'직장 3년의 습관',d:'일정 관리와 협업 경험은 면접에서 경력 전환을 설득하는 근거가 됩니다'}],
+ outputs:[{p:'PART 1',t:'손맵 캐릭터',d:'원화 기반 핸드페인팅 캐릭터'},{p:'PART 2',t:'노말 캐릭터',d:'ZBrush·Substance 고퀄리티 캐릭터'},{p:'PART 3',t:'팀 프로젝트 게임',d:'엔진에 들어간 내 캐릭터'}],goals:['3D 캐릭터 모델러','3D 배경·소품 (확장)','테크니컬 아트 (주니어)'],
+ fx:{center:'',fair:'',cf:[{t:'5개월 차 · 채용설명회',d:'손맵 캐릭터 완성작으로 현직자 포트폴리오 리뷰'},{t:'9~10개월 차 · 기업 매칭',d:'노말 캐릭터 완성 시점에 취업담당자와 지원 기업 좁히기'},{t:'면접 준비',d:'사무직 3년을 일정 관리·협업 경험으로 설명하는 답변 설계'}],fairJob:'5개월 차, 손맵 캐릭터 완성작을 들고 참가해 현직자에게 포트폴리오 리뷰를 받습니다.',care:['CHECK 04','CHECK 05','CHECK 08','CHECK 02','CHECK 03'],careFor:'야근으로 빠진 수업은 보충 수업으로 채우고, 9개월 차에 퇴사 시점을 멘토와 함께 판단합니다.',lounge:'팀 프로젝트로 만든 게임을 게임잼·지스타 무대에 올리는 것을 목표로, 협업 경험을 포트폴리오에 넣습니다.'},
+ copy:'퇴근 후 두 시간이,\n[3D 모델러]의\n첫 경력이 되도록',sub:'준호님의 캐릭터가 게임 엔진 안에서 움직이는 날까지 — 12개월',
+ faq:[0,1,2].map(i=>({q:FAQ_BANK.job[i][0],a:FAQ_BANK.job[i][1]})),next:[{t:'목표 회사 3곳 정하기',d:'서브컬처 게임사 중심으로'},{t:'12월 저녁반 자리 확보',d:'정원 10~15명'},{t:'개강 전 사전 과제',d:'블렌더 작업물 정리해 오기'},{t:'퇴사 시점 결정 보류',d:'9개월 차 진도 보고 함께 판단'}],nextTitle:'퇴근 후 첫 수업까지, 이렇게 준비해요',until:'첫 출근'});
+ S.ib={note:'상담에서 준호님이 가장 오래 이야기한 건 혼자 만든 블렌더 캐릭터였습니다. 이 꾸준함이 1년을 버티는 힘이 됩니다.'};S.study={for:'체크포인트마다 결과물을 멘토와 점검하고, 야근으로 빠진 진도는 보충 수업으로 채웁니다.'};S.tt={blocks:[{days:[0,1,2,3,4],s:9,e:18,kind:'work',label:'회사'},{days:[0,2,4],s:19,e:22,kind:'class',label:'3D 수업'},{days:[5],s:10,e:14,kind:'hw',label:'주말 과제'},{days:[6],s:14,e:16,kind:'hw',label:'복습'}],opts:[{on:true,l:'평일 저녁반',t:'월·수·금 19:00–22:00'},{on:false,l:'주말반',t:'토 10:00–17:00'},{on:true,l:'온라인 보충',t:'놓친 수업 녹화 강의'}],note:'야근·마감 주간에는 놓친 수업을 보충 수업으로 채우고, 주말 과제로 진도를 맞춥니다.'};S.tofill=[{t:'미술 기본기',d:'형태를 보는 눈이 아직 부족합니다',seg:S.segs[0].id},{t:'캐릭터 제작 전 과정',d:'텍스처·스컬핑·리토폴로지 경험이 없습니다',seg:S.segs[3].id},{t:'협업 경험',d:'게임 개발 팀 작업을 해 본 적이 없습니다',seg:S.segs[4].id}]}
+$('exB').onclick=()=>{const m=S.major||'game',t=S.type;save();runEx(m,t);toast(`${MAJ[m].l} ${t==='ipsi'?'진학':'취업'} 예시를 채웠습니다`);renderAll()};
+
+/* ---------- 출력 렌더러 (v3 디자인) ---------- */
+function slides(){
+  const t=S.type,IP=t==='ipsi',c=esc(call()),nm=esc(S.info.name||'OOO'),a=axisSet(),proj=projected(),P=[];let K='cover';const _pp=P.push.bind(P);P.push=h=>_pp({k:K,h});
+  const CHS=['IB · '+call()+'님 이야기','학원소개','과정 설명 · 컨설팅','시간표 체크','메이드','부족부분 상담'];
+  let cur=0;
+  const fx='';
+  const FT=`</div><div class="ft"><span>${BR} · 광주광역시 동구 금남로 238 무등빌딩 5층 · 062-223-0333</span><span>${MD().l} ${IP?'진학':'취업'} 상담자료</span></div>`;
+  const tabs=()=>'@@TABS';
+  const H=(ey,title,x='')=>`<div class="hd"><span>${BR} · 1:1 진로 상담 · ${nm}님</span><span></span></div><div class="tt">${tabs()}<div class="en am ey">${ey} ${x}</div><h1>${title}</h1></div><div class="bd">`;
+  const pc=(img,ey,ti,de,fit)=>`<div class="pcard"><div class="pimg"><img src="img/${img}.jpg" alt="" style="object-fit:${fit||'cover'}"></div><div class="ptx"><div class="en cy small">${ey}</div><b>${ti}</b><div class="mu small">${de}</div></div></div>`;
+  const FOR=txt=>txt?`<div class="bar2"><span class="en am small">FOR ${c}</span><span>${esc(txt)}</span></div>`:'';
+
+  const W=isWeb(),NV=S.major==='novel';
+  const DEB=NV?[['네이버시리즈 연재','차트를 보는 헌터','문배 작가 · 웹소설 과정','학원 연계 공모전에서 PD 컨택을 받아 스튜디오 R2G와 계약, 2025.12 연재 시작'],['카카오페이지 연재','버려진 까마귀 새끼는 사실 사랑받는 딸입니다','달 세뇨 작가 · 웹소설 과정','로크미디어 로맨스팀 계약 · 두 번째 연재작'],['네이버시리즈 연재','천재 짐꾼이 다 처먹음','YoungU 작가 · 웹소설 과정','작가컴퍼니 계약 · 장르 트렌드 수업에서 기획한 작품으로 데뷔']]
+   :[['네이버웹툰 연재','개구리 인간','장혁준 작가 · 웹툰 과정','재학 중 완성한 포트폴리오로 네이버웹툰 정식 연재'],['웹툰 작가 데뷔','수료생 연재 데뷔','웹툰 과정 수료생 · 2026.01','수료 후 완성 원고로 연재를 시작했습니다'],['스튜디오 취업','웹툰 기업·스튜디오 취업','웹툰학과 수강생','레진코믹스 등 웹툰 기업과 스튜디오로 취업']];
+  const DEBUT=()=>H('취업&데뷔작','배운 것이 <span class="cy">연재 · 계약 · 취업</span>으로 이어집니다',fx)+`<div class="stats4">${[['84명','웹툰 취업·데뷔'],['28명','웹소설 데뷔'],['197명','웹소설 계약·취업'],['25명','웹툰·웹소설 공모전 수상']].map(([v,k])=>`<div style="padding:10px"><div class="numx">${v}</div><div class="mu small">${k}</div></div>`).join('')}</div><div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${DEB.map(([k,ti,by,x],i)=>`<div class="card hud" style="position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:24px"><div class="ghost">0${i+1}</div><div class="en cy small">${k}</div><b style="font-size:24px;line-height:1.3">${ti}</b><div class="am small" style="font-weight:700">${by}</div><div class="mu" style="font-size:15.5px;margin-top:auto">${x}</div></div>`).join('')}</div><div class="band"><div class="numx" style="font-size:46px">210<span style="font-size:18px">곳</span></div><div style="flex:1"><div class="en cy small">MOU 협약기업 · 웹툰 53곳 포함</div><div class="mu">작가컴퍼니 · 디앤씨 등 협력 스튜디오와 계약·채용이 이어집니다. (SBS아카데미 웹툰·웹소설학과 전체 실적)</div></div></div>`+FT;
+  const EPS=[['EP01','웹툰 작가 생존 법칙','손영완 부회장 · 웹툰협회'],['EP02','메가히트 IP는 어떻게 만드는가','제이로빈 작가 · 툰토리'],['EP03','1등 웹툰을 만드는 PD의 비밀수첩','장효진 PD · MUTE 스튜디오'],['EP04','돈이 되는 콘텐츠와 흥행 공식','송순규 협회장 · 웹툰산업협회'],['EP05','BL 웹툰의 세계','정희진 작가'],['EP06','인스타툰의 세계','하마 작가']];
+  const SPEC=()=>H('스펙업','공모전과 세미나로 <span class="cy">포트폴리오에 힘을 더합니다</span>',fx)+`<div class="grow" style="display:flex;gap:14px"><div class="card hud" style="flex:1.35;display:flex;flex-direction:column;gap:6px;padding:22px 24px"><div class="en cy small">2026 WEBTOON RELAY SEMINAR</div><b style="font-size:22px">매달 한 편, 업계 릴레이 세미나 · 전 8화</b><div class="mu small">웹툰협회 · 웹툰산업협회 · 스튜디오 PD · 연재 작가가 매달 강단에 섭니다 (비대면 LIVE · 대면)</div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;margin-top:8px">${EPS.map(([n,ti,by])=>`<div style="border:1px solid #2A3550;border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;gap:3px"><span class="en am small">${n}</span><b style="font-size:16px">${ti}</b><span class="mu small">${by}</span></div>`).join('')}</div></div><div style="flex:1;display:grid;grid-auto-rows:1fr;gap:12px">${[['CONTEST','공모전 정보','수시로 업데이트되는 웹툰·웹소설 공모전을 담당 강사와 함께 골라 준비합니다'],['DEBUT ROUTE','학원 연계 공모전','연계 공모전에서 PD 컨택을 받아 계약·연재로 이어진 사례가 있습니다'],IP?['ADMISSION','합격 포트폴리오 30점','웹툰학과 수시 합격생의 실제 제출 포트폴리오 구성을 확인합니다']:['FEEDBACK','협력 스튜디오 피드백','협력 스튜디오 실무진에게 포트폴리오 피드백을 받을 기회가 있습니다']].map(([k,ti,x])=>`<div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:6px;padding:18px 22px"><span class="en cy small">${k}</span><b style="font-size:19px">${ti}</b><span class="mu small">${x}</span></div>`).join('')}</div></div>${FOR(S.fx.lounge)}`+FT;
+  const copyHtml=esc(S.copy||'헤드카피를 입력하세요').replace(/\[(.+?)\]/g,'<span class="am">$1</span>');
+  // 01 표지
+  P.push(`<div class="cover"><div class="hd"><span>${BR} · 1:1 진로 상담</span><span class="en am">${IP?'ADMISSION · 진학':'CAREER · 취업'}</span></div><div style="flex:1;display:flex;gap:56px;align-items:stretch"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px"><div class="en cy" style="font-size:15px;font-weight:700">PLAYER SELECT — ${nm}</div><div class="big" style="font-size:${(L=>L<=10?72:L<=13?62:54)(Math.max(1,...String(S.copy||'').split('\n').map(l=>l.replace(/[\[\]]/g,'').length)))}px">${copyHtml}</div><div style="font-size:22px;color:#D5DAE3">${esc(S.sub)}</div><div class="mu">${esc(S.courses.join(' · '))} · ${esc(S.info.date)}</div></div><div class="card hud" style="width:400px;margin:24px 0;display:flex;flex-direction:column;justify-content:space-between;padding:${IU('cover')?'14px 22px 18px':'32px 30px'}">${IU('cover')?`<div style="flex:1;min-height:200px;border-radius:6px;margin-bottom:14px;background:url(${IU('cover')}) center/cover no-repeat"></div>`:''}<div><div class="en mu2">${IP?'CLASS':'TARGET'}</div><div style="font-size:${IU('cover')?26:32}px;font-weight:900;line-height:1.25;margin-top:${IU('cover')?4:8}px;margin-bottom:${IU('cover')?10:0}px">${esc(S.info.cls)}</div></div><div>${(IU('cover')?[['PERIOD',S.dur+'개월'+(S.until?' → '+S.until:'')],['START',S.info.start?'20'+ym(0)+' 개강':''],['MENTOR',S.info.mentor]]:[['GOAL',S.goals.filter(g=>g&&g.trim()).slice(0,2).join(' · ')],['PERIOD',S.dur+'개월'+(S.until?' → '+S.until:'')],['START',S.info.start?'20'+ym(0)+' 개강':''],['MENTOR',S.info.mentor]]).filter(r=>r[1]).map(([k,v])=>`<div style="border-top:1px solid #2A3550;padding:${IU('cover')?'8px 0 6px':'14px 0 12px'}"><div class="en mu2" style="font-size:12px">${k}</div><div style="font-size:18px;font-weight:700;margin-top:3px">${esc(v)}</div></div>`).join('')}</div></div></div><div class="ft" style="border:0"><span class="en am" style="font-size:18px">▶ PRESS START${S.info.start?' · '+ym(0)+' 개강':''}</span><span></span></div></div>`);
+  // IB
+  cur=0;
+  K='sum';P.push(H('상담 정리',`${c}님의 상황, 이렇게 정리했어요`)+`<div class="g2b grow">${SUMLAB[t].map(([k,l])=>`<div class="card hud" style="display:flex;flex-direction:column;justify-content:center;padding:24px 28px"><div class="en am small">${l}</div><div style="font-size:26px;font-weight:700;margin:8px 0">${esc(S.sum[k+'_t'])}</div><div class="mu" style="font-size:16.5px">${esc(S.sum[k+'_d'])}</div></div>`).join('')}</div><div class="bar2"><span class="en am small">WHY · 배우려는 이유</span><span>${esc(S.sum.why)}</span></div>`+FT);
+  K='str';P.push(H(`${c}님의 강점`,'이미 가지고 있는 것부터 이야기할게요')+`<div class="grow" style="display:flex;gap:18px">${S.strengths.map((s,i)=>`<div class="card hud" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:30px"><div class="en cy small">STRENGTH 0${i+1}</div><b style="font-size:30px">${esc(s.t)}</b><div class="mu" style="font-size:18px">${esc(s.d)}</div></div>`).join('')}</div>${S.ib.note?`<div class="bar2"><span class="en am small">MENTOR NOTE</span><span>${esc(S.ib.note)}</span></div>`:''}`+FT);
+  // 학원소개
+  cur=1;
+  if(IP){
+  K='center';P.push(H('입시센터','감이 아니라 <span class="am">시스템</span>으로 합격을 만듭니다',fx)+`<div class="grow" style="display:flex;gap:14px"><div class="card hud" style="width:350px;display:flex;flex-direction:column;gap:8px;background:#1B2333"><div class="en cy small">SYSTEM 01</div><b style="font-size:21px">전담 입시 멘토</b><div class="mu small">지원 학교 선정부터 일정 관리, 학부모 상담까지 한 명의 멘토가 끝까지 책임집니다.</div><div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;margin-top:4px">${['목표 대학 선정과 지원 전략','월별 입시 일정 관리','입시 성장 리포트로 성장 확인'].map(x=>`<div style="display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #2A3550;font-size:15px"><span class="am">✓</span><span>${x}</span></div>`).join('')}</div></div><div style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${pc('ip_clinic','SYSTEM 02','포트폴리오 클리닉','대학별 평가 기준에 맞춰 담당 강사가 수시로 피드백합니다')}${pc('ip_interview','SYSTEM 03','1:1 진로·모의면접','원서 접수 전, 실제 면접과 같은 형식으로 진행합니다')}${pc('ip_seminar','SYSTEM 04','입시 세미나','전형 변화와 대학별 최신 정보를 빠르게 전달합니다')}</div></div><div class="band"><div class="numx" style="font-size:46px">52<span style="font-size:18px">개 대학</span></div><div style="flex:1"><div class="en cy small">SYSTEM 06 · 대학 MOU 협약 네트워크</div><div class="mu">협약 대학의 최신 전형 정보와 학과별 평가 기준을 입시 지도에 바로 반영합니다. (SBS아카데미 전체)</div></div></div>${FOR(S.fx.center)}`+FT);
+  K='fair';if(new Date()<=new Date('2027-01-23T18:00:00+09:00'))P.push(H('콘텐츠 입시박람회','대학 입학처를 한자리에 모으는 <span class="am">2027 콘텐츠 입시박람회</span>',fx)+`<div style="display:flex;gap:10px;flex-wrap:wrap"><span class="chp">게임·웹툰 입시학원 중 유일 · 제3회</span><span class="chp">일정 2027.1.23(토) 09:00~</span><span class="chp">장소 SETEC 컨벤션센터 2관</span></div><div class="stats4">${[['3회','누적 개최'],['25개','참여 대학'],['3,035명','누적 참가자'],['100건+','현장 포트폴리오 첨삭']].map(([v,k])=>`<div><div class="numx" style="color:#F4F5F8;font-size:40px">${v}</div><div class="mu small">${k}</div></div>`).join('')}</div><div class="grow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">${pc('fair_p1','PROGRAM 01','주요대학 입시설명회','입학 담당자가 전하는 전형 요소와 실기 평가 기준')}${pc('fair_p2','PROGRAM 02','진로상담 “진짜 나를 찾기”','나에게 맞는 학과와 진로 방향을 전문가와 함께')}${pc('fair_p3','PROGRAM 03','대학별 1:1 입시상담존','관심 대학 부스에서 입학처와 직접 상담')}${pc('fair_p4','PROGRAM 04','포토존과 이벤트 체험','미션 스탬프 이벤트와 포토존')}</div>${FOR(S.fx.fair)}`+FT);
+  }else{
+  const pts=[['POINT 01','채용설명회','협약 기업이 학원에 직접 찾아와 회사 소개, 채용 직무, 포트폴리오 기준을 설명하는 자리','기업이 직접 찾아오는 채용'],['POINT 02','기업반','기업이 커리큘럼 설계, 실무 과제, 평가, 채용까지 직접 참여하는 취업 특화 과정','기업이 직접 평가하고 채용'],['POINT 03','기업탐방','현직 게임사·웹툰 스튜디오를 직접 방문해 실무 현장을 보고 현업자에게 듣는 프로그램',(isWeb()?'방문 기업은 회차별로 상담 시 안내':'펄어비스 · 넷마블문화재단 · 크릭앤리버 · 해긴 · 에픽게임즈코리아')]];
+  K='jobcenter';P.push(H('취업센터','취업은 실력만으로 되지 않습니다. <span class="cy">기업과 연결되어 있어야 합니다</span>',fx)+`<div class="grow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${pts.map(([k,ti,x,z])=>`<div class="card" style="position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:22px"><div class="ghost">${k.slice(-2)}</div><div class="en cy small">${k}</div><b style="font-size:24px">${ti}</b><div class="mu" style="font-size:15px">${x}</div><div style="margin-top:auto;border-top:1px solid #262C38;padding-top:10px;font-weight:700;font-size:14.5px">${z}</div></div>`).join('')}<div class="card" style="background:#0BC4E0;color:#0B0D12;border:0;display:flex;flex-direction:column;gap:6px;padding:22px"><div class="en small" style="font-weight:700">POINT 04 · MOU 협약기업</div><div style="font-family:Oxanium;font-size:84px;font-weight:700;line-height:1">210<span style="font-size:24px">곳</span></div><div style="font-weight:700">게임 157 · 웹툰 53</div><div style="margin-top:auto;font-size:14px;font-weight:700">채용 연계 · 인턴십 · 공동 프로젝트 · 현직자 특강</div></div></div><div style="display:flex;gap:14px"><div class="card" style="display:flex;align-items:center;gap:18px;padding:14px 22px"><span class="numx" style="font-size:40px">847명</span><span class="mu">누적 취업자<br>(SBS아카데미 전체)</span></div><div class="card hud warm" style="flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:14px 20px">${S.fx.cf.map(f=>`<div><b style="font-size:15px">${esc(f.t)}</b><div class="small" style="color:#D9C7A8">${esc(f.d)}</div></div>`).join('')}</div></div><div class="note">SBS아카데미 전체 취업센터 프로그램 · 기업반은 광주점 개설 여부 확인 후 안내</div>`+FT);
+  K='jobfair';P.push(H('채용설명회','기업이 직접 찾아와 <span class="cy">채용을 설명합니다</span>',fx)+`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">${[['01','기업 소개','회사와 프로젝트, 팀 분위기'],['02','채용 직무 안내','뽑는 직무와 원하는 역량'],['03','포트폴리오 리뷰','현직자가 직접 리뷰'],['04','면접·채용 연계','현장 면접 또는 서류 전형']].map(([n,ti,x])=>`<div class="card"><div class="en cy small">${n}</div><b style="font-size:18px">${ti}</b><div class="mu small">${x}</div></div>`).join('')}</div><div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${pc('job_s1','2026.04.24','채용설명회 현장','디앤씨 · 작가컴퍼니 · 네오플 · 크래프톤 · 펄어비스')}${pc('job_s2','회사별 채용 설명','현직자가 직접 설명','강당을 채운 수강생들')}${pc('job_s3','1:1 상담','포트폴리오를 직접 보여주는 자리','2025: 에픽게임즈코리아 · 펄어비스 · 슈퍼조이 · 넷마블네오')}</div>${FOR(S.fx.fairJob)}`+FT);
+  K='benefit';if(W)P.push(DEBUT());else P.push(H('학생 혜택','SBS아카데미게임학원 <span class="cy">학생들만을 위한 혜택</span>',fx)+`<div class="grow" style="display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:14px">${pc('ben_logos','BENEFIT 01','메이저 게임회사 취업 산학협력','메이저 게임회사와 산학협력으로 취업을 연계합니다','contain')}${pc('ben_talk','BENEFIT 02','간담회 DAY','공채 준비, 합격생 인터뷰, 정보 공유')}${pc('ben_seminar','BENEFIT 03','대규모 실무자 취업 세미나','현업 실무자가 직접 전하는 취업 세미나')}${pc('ben_teacher','BENEFIT 04','전·현직 실무 출신 강사진','현업 프로젝트 경력을 가진 강사진이 가르칩니다')}</div>`+FT);
+  }
+  let care=(S.fx.care||[]).map(id=>CHECKS.find(x=>x[0]===id)).filter(Boolean);if(!care.length)care=CHECKS.slice(0,S.fx.careFor?5:6);
+  K='care';P.push(H('학생 관리',IP?'보호자도 함께 보는 관리':'등록한 날부터 끝까지 놓치지 않게',fx)+`<div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:14px">${care.map(([k,v])=>`<div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:6px"><span class="en am small">${k}</span><b style="font-size:20px">${v}</b></div>`).join('')}${S.fx.careFor?`<div class="card hud warm" style="display:flex;flex-direction:column;justify-content:center;gap:6px"><span class="en am small">FOR ${c}</span><div style="font-size:17px;color:#F2C27A">${esc(S.fx.careFor)}</div></div>`:''}</div>`+FT);
+  K='lounge';if(W)P.push(SPEC());else P.push(H('SBS라운지','게임을 배우는 곳을 넘어, <span class="cy">게임으로 무대에 서는 곳</span>',fx)+`<div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${pc('lg_s1','STAGE 01 · TEENAGER GAMEJAM','청소년 게임잼','비전공자도 팀을 꾸려 처음부터 끝까지 개발 · 실무자 멘토링')}${pc('lg_s2','STAGE 02 · GAMEJAM','게임잼','48시간 안에 팀 단위로 게임 한 편 · 우수팀 지스타 진출')}${pc('lg_s3','STAGE 03 · G-STAR 2026','지스타 — PLAY TO LEVELUP!','부산 BEXCO 부스 · 수강생이 출시한 게임 현장 시연')}</div><div class="stats4">${[['4년','지스타 연속 출전'],['5회','게임잼 누적 개최'],['18종','게임잼 개발 게임'],['48H','한 편이 완성되는 시간']].map(([v,k])=>`<div style="padding:10px"><div class="numx">${v}</div><div class="mu small">${k}</div></div>`).join('')}</div>${FOR(S.fx.lounge)}`+FT);
+  // 컨설팅
+  cur=2;
+  K='ability';P.push(H('능력치',IP?`입시 성장 리포트 5개 항목, 지금 ${c}님의 위치`:`${esc(a.name.replace('학과','').replace(' (정규 과정)',''))}에 필요한 6가지, 지금 ${c}님의 위치`)+`<div class="grow" style="display:flex;gap:28px"><div class="card hud" style="width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">${radarSVG(a.axes,S.cur,a.target,proj,true,520)}<div class="leg2"><span><i style="background:rgba(79,209,232,.5)"></i>지금</span><span><i style="border:2px dashed #6FDB98"></i>과정 후</span><span><i style="border:2px solid #F2A33A"></i>${IP?'합격 기준':'직군 목표'}</span></div></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><div class="srow" style="background:none;border:0;flex:0;color:#7D8696;font-size:12px"><span class="en">ABILITY</span><span class="en">NOW</span><span></span><span class="en">GOAL</span></div>${a.axes.map((x,i)=>`<div class="srow"><b>${esc(x)}</b><span class="cy">${LV[S.cur[i]]||'-'}</span><span>→</span><span class="am">${LV[a.target[i]]}</span></div>`).join('')}</div></div><div class="note">${IP?'항목은 SBS아카데미 입시센터의 “입시 성장 리포트” 기준과 같습니다 · ':''}현재 위치는 상담 때 작업물을 보고 멘토가 판단한 단계입니다</div>`+FT);
+  K='fill';P.push(H('채울 것',`${IP?'합격':'취업'}까지 채울 것 3가지, 과정표에서 이렇게 해결합니다`)+`<div class="grow" style="display:flex;flex-direction:column;gap:14px">${S.tofill.map((f,i)=>`<div class="card" style="flex:1;display:grid;grid-template-columns:${segById(f.seg)?'60px 1fr 30px 1fr':'60px 1fr'};gap:18px;align-items:center;padding:20px 26px"><span class="en am" style="font-size:30px">0${i+1}</span><div><b style="font-size:23px">${esc(f.t)}</b><div class="mu" style="font-size:16px">${esc(f.d)}</div></div>${segById(f.seg)?`<span class="am" style="font-size:26px">→</span><div style="color:#F2C27A;font-size:17px">${esc(segLabel(segById(f.seg)))}</div>`:''}</div>`).join('')}</div>`+FT);
+  let gt='';const yrs=Math.ceil(S.dur/12);
+  const NC=S.dur<12?S.dur:12;for(let y=0;y<yrs;y++){const y0=y*12+1,y1=Math.min(S.dur,y0+11);gt+=`<div class="ycard"><div class="yr" style="grid-template-columns:repeat(${NC},1fr);grid-template-rows:auto repeat(${Math.max(1,S.courses.length)},minmax(0,1fr)) 30px">`+Array.from({length:NC},(_,i)=>`<div class="mh" style="grid-row:1;grid-column:${i+1}">${y0+i<=S.dur?(ym(y0-1+i)||(y0+i)+'개월'):''}</div>`).join('');
+    S.courses.forEach((cc,ci)=>S.segs.filter(s=>s.course===cc&&s.start<=y1&&s.start+s.len-1>=y0).forEach(s=>{const a2=Math.max(s.start,y0),b2=Math.min(s.start+s.len-1,y1);gt+=`<div class="pb" style="grid-row:${ci+2};grid-column:${a2-y0+1} / span ${b2-a2+1};background:${col(cc)}${S.courses.length>4?`;min-height:0;padding:3px 8px;font-size:${S.courses.length>6?12.5:13.5}px`:''}">${esc(s.name||cc)}</div>`}));
+    const MKS=S.marks.filter(m=>+m.m>=y0&&+m.m<=y1&&m.l).sort((p,q)=>+p.m-+q.m);MKS.forEach((m,k)=>{const nx=MKS[k+1]?+MKS[k+1].m-+m.m:99;gt+=`<div class="mk" style="grid-row:${Math.max(1,S.courses.length)+2};grid-column:${+m.m-y0+1} / span ${Math.max(1,Math.min(3,nx,NC-(+m.m-y0)))};overflow:hidden">◆ ${esc(m.l)}</div>`});gt+='</div></div>'}
+  K='gantt';P.push(H(`${S.dur}개월 과정표`,`${S.info.start?ym(0)+' 개강, ':''}${S.courses.length>3?`${S.courses.length}개 수업으로 ${S.dur}개월`:esc(S.courses.join(' + '))}`)+`<div class="leg2">${S.courses.map(cc=>`<span><i style="background:${col(cc)}"></i>${esc(cc)}</span>`).join('')}<span><i style="background:#F2A33A;border-radius:50%"></i>주요 일정</span></div><div class="grow" style="display:flex;flex-direction:column;gap:12px">${gt}</div>`+FT);
+  const segs=S.segs.slice().sort((x,y)=>x.start-y.start||S.courses.indexOf(x.course)-S.courses.indexOf(y.course));
+  const MR=s=>s.len>1?`${s.start}~${s.start+s.len-1}개월`:`${s.start}개월`;
+  const wt=s=>22+24*(1+Math.ceil(((s.name||'').length*1.4+(s.content||'').length)/105)-1+(s.reason?Math.ceil(((s.reason||'').length+16)/105):0));const chunks=[];let cur2=[],w=0;segs.forEach(s=>{const k=wt(s);if(cur2.length&&(w+k>420||cur2.length>=6)){chunks.push(cur2);cur2=[];w=0}cur2.push(s);w+=k});if(cur2.length||!chunks.length)chunks.push(cur2);if(chunks.length>1){const k=chunks.length,per=Math.ceil(segs.length/k);chunks.length=0;for(let i=0;i<segs.length;i+=per)chunks.push(segs.slice(i,i+per))}
+  K='phases';chunks.forEach((segs,ci)=>P.push(H('단계별 설명',`왜 이 순서인지, ${c}님에게 맞춰 설명드릴게요${chunks.length>1?` <span class="mu" style="font-size:22px">(${ci+1}/${chunks.length})</span>`:''}`)+`<div class="phases grow">${segs.map(s=>`<div class="phase"><div class="en" style="font-size:15px;color:${col(s.course)};filter:brightness(1.7)">${MR(s)}<div class="mu2" style="font-family:Noto Sans KR;letter-spacing:0;filter:none">${esc(s.course)}</div></div><div><b style="font-size:19px">${esc(s.name)}</b> <span class="mu" style="font-size:14.5px">· ${esc(s.content)}</span>${s.reason?`<div class="why">${c}님에게 필요한 이유 · ${esc(s.reason)}</div>`:''}</div></div>`).join('')}</div>`+FT));
+  // 시간표
+  cur=3;
+  const bl=S.tt.blocks.filter(b=>b.days.length&&b.e>b.s);const H0=bl.length?Math.max(6,Math.min(...bl.map(b=>b.s))-1):9,H1=bl.length?Math.min(24,Math.max(...bl.map(b=>b.e))+1):22;const R=H1-H0;
+  let g=`<div style="display:grid;grid-template-columns:52px repeat(7,1fr);grid-template-rows:28px repeat(${R},1fr);gap:3px;height:100%">`+DAYS.map((x,i)=>`<div class="mh" style="grid-row:1;grid-column:${i+2};font-size:14px;color:#D5DAE3">${x}</div>`).join('')+Array.from({length:R},(_,h)=>`<div class="mh" style="grid-row:${h+2};grid-column:1;text-align:right;padding-right:6px">${H0+h}:00</div>`).join('');
+  for(let r=0;r<R;r++)for(let d=0;d<7;d++)g+=`<div style="grid-row:${r+2};grid-column:${d+2};border-top:1px solid #1C2230"></div>`;
+  bl.forEach(b=>{const k=KINDS[b.kind]||KINDS.etc;b.days.forEach(d=>g+=`<div style="grid-row:${b.s-H0+2} / ${b.e-H0+2};grid-column:${d+2};background:${k[1]};color:${k[2]};border-radius:5px;padding:6px 8px;font-size:13px;font-weight:700;z-index:1;overflow:hidden">${esc(b.label||k[0])}<div style="font-weight:400;font-size:11px;opacity:.85">${b.s}:00–${b.e}:00</div></div>`)});g+='</div>';
+  K='tt';P.push(H('시간표 체크',`${c}님의 일주일, 이렇게 맞춰 봤어요`)+`<div class="grow" style="display:flex;gap:18px"><div class="card" style="flex:1;padding:14px 16px">${g}</div><div style="width:330px;display:flex;flex-direction:column;gap:10px;min-height:0"><div class="card hud" style="display:flex;flex-direction:column;gap:2px;padding:14px 16px"><div class="en am small">CLASS CHECK · 반 선택</div>${S.tt.opts.filter(o=>o.l).map(o=>`<div class="mrow" style="grid-template-columns:28px 1fr;flex:0;padding:6px 0"><span class="am" style="font-size:20px">${o.on?'☑':'☐'}</span><span><b>${esc(o.l)}</b><br><span class="mu small">${esc(o.t)}</span></span></div>`).join('')}</div><div class="card" style="display:grid;grid-template-columns:${ttHours('hw')?'1fr 1fr':'1fr'};gap:8px;text-align:center;padding:14px"><div><div class="numx">${ttHours('class')}h</div><div class="mu small">주간 학원 수업</div></div>${ttHours('hw')?`<div><div class="numx" style="color:#4FD1E8">${ttHours('hw')}h</div><div class="mu small">주간 과제</div></div>`:''}</div></div></div>${S.tt.note?`<div class="bar2"><span class="en am small">${IP?'시험 기간':'바쁜 시기'}</span><span>${esc(S.tt.note)}</span></div>`:''}`+FT);
+  // 메이드
+  cur=4;
+  const loop=[['01','수업','강사 시연과 이론'],['02','실습','수업 시간 안에 한 단계 완성'],['03','과제',ttHours('hw')?`주 ${ttHours('hw')}시간 과제`:'주간 과제'],['04','피드백','담당 강사 1:1 첨삭 · 다음 수업에 반영']];
+  const cps=S.segs.slice().sort((x,y)=>(x.start+x.len)-(y.start+y.len));const CGm={};cps.forEach(x=>{const m=x.start+x.len-1;(CGm[m]=CGm[m]||[]).push(x)});const CG=Object.entries(CGm).map(([m,xs])=>[+m,xs]).sort((p,q)=>p[0]-q[0]);const SHOWC=cps.length<=5&&Math.max(1,...CG.map(g=>g[1].length))<=2;
+  K='study';P.push(H('이렇게 공부합니다','매주 이 순환으로, 매 단계 끝에 결과물이 남습니다')+`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">${loop.map(([n,t,x])=>`<div class="card hud" style="display:flex;flex-direction:column;gap:6px;padding:20px"><div class="en cy">${n}</div><b style="font-size:22px">${t}</b><div class="mu">${esc(x)}</div></div>`).join('')}</div><div class="card grow" style="display:flex;flex-direction:column;gap:14px;padding:22px 26px"><div class="en am small">CHECKPOINT · 단계가 끝날 때마다 손에 남는 것</div><div style="position:relative;flex:1;display:grid;grid-template-columns:repeat(${Math.max(1,CG.length)},1fr);gap:18px;align-items:start;padding-top:4px"><div style="position:absolute;left:0;right:0;top:40px;height:2px;background:#262C38"></div>${CG.map(([m,xs])=>`<div style="display:flex;flex-direction:column;gap:10px;min-width:0;position:relative"><div class="en am" style="font-size:15px;height:22px">${m}개월 차</div><div style="display:flex;gap:8px;height:16px;align-items:center">${xs.map(x=>`<span style="width:16px;height:16px;border-radius:50%;background:${col(x.course)};box-shadow:0 0 0 4px #131720,0 0 0 6px ${col(x.course)}"></span>`).join('')}</div>${xs.map(x=>`<div style="display:flex;flex-direction:column;gap:3px;margin-top:6px"><b style="font-size:${CG.length>4?15:16.5}px;line-height:1.35">${esc(x.name)} 완료</b>${SHOWC?`<div class="mu small" style="line-height:1.5">${esc(x.content)}</div>`:''}</div>`).join('')}</div>`).join('')}</div></div>${FOR(S.study.for)}`+FT);
+  K='out';P.push(H('이렇게 나옵니다',IP?'원서를 쓰는 날, 이 포트폴리오를 들고 갑니다':`${S.dur}개월 뒤, 이 포트폴리오로 지원합니다`)+`<div class="grow" style="display:flex;gap:16px">${S.outputs.map((o,i)=>`<div class="card hud" style="flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:${IU('o'+i)?8:12}px;padding:${IU('o'+i)?'14px 18px 20px':'30px 26px'}">${IU('o'+i)?`<div style="flex:1;min-height:150px;border-radius:6px;margin-bottom:6px;background:url(${IU('o'+i)}) center/cover no-repeat"></div>`:`<div class="ghost" style="top:18px;right:20px">0${i+1}</div>`}<div class="en am">${esc(o.p)}</div><b style="font-size:${IU('o'+i)?21:27}px;line-height:1.3">${esc(o.t)}</b><div class="mu" style="font-size:${IU('o'+i)?15:16.5}px">${esc(o.d)}</div></div>`).join('')}<div class="card hud" style="width:270px;display:flex;flex-direction:column;justify-content:center"><div class="en cy small">${IP?'지원 목표':'지원 가능 직무'}</div><div style="font-size:18px;line-height:2;margin-top:8px">${S.goals.filter(Boolean).map(esc).join('<br>')}</div></div></div>`+FT);
+  // 부족부분 상담
+  cur=5;
+  if(S.faq.some(f=>f.q&&f.q.trim()))K='faq';P.push(H('FAQ',IP?'보호자분들의 남은 걱정, 하나씩 풀어볼게요':'남은 걱정, 하나씩 풀어볼게요')+`<div class="grow" style="display:flex;flex-direction:column;gap:14px">${S.faq.filter(f=>f.q&&f.q.trim()).map(f=>`<div class="card" style="flex:1;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center"><span class="en am" style="font-size:34px">Q</span><div><b style="font-size:20px">${esc(f.q)}</b><div class="mu" style="font-size:16px;margin-top:4px">${esc(f.a)}</div></div></div>`).join('')}</div>`+FT);
+  K='next';P.push(H('다음 단계',esc(S.nextTitle||'다음 단계'))+`<div class="grow" style="display:flex;gap:14px">${S.next.map((n,i)=>`<div class="card hud" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px"><div class="en am">QUEST 0${i+1}</div><b style="font-size:22px">${esc(n.t)}</b><div class="mu" style="font-size:15.5px">${esc(n.d)}</div><span style="margin-top:8px;width:22px;height:22px;border:2px solid #F2A33A;border-radius:4px"></span></div>`).join('')}</div><div class="card warm" style="display:flex;justify-content:space-between;align-items:center;padding:22px 28px"><div><div class="en am" style="font-size:30px">QUEST ACCEPT?</div><div style="color:#D9C7A8;font-size:16px">오늘 정한 방향과 일정은 담당 멘토 ${esc(S.info.mentor)}이 ${esc(S.until)}까지 함께 챙겨요.</div></div><div style="text-align:right;color:#D9C7A8;line-height:1.8">담당 멘토 ${esc(S.info.mentor)} · 062-223-0333<br>광주광역시 동구 금남로 238 무등빌딩 5층</div></div>`+FT);
+  (S.deck||[]).forEach(d=>{if(d.t==='c'){K=d.id;P.push(customHTML(d,H,FT))}else if(d.t==='i'){K=d.id;P.push(imageHTML(d))}});
+  return P;
+}
+function fit(){const fr=document.querySelectorAll('.sframe');fr.forEach(f=>{const k=f.clientWidth/1280;f.firstElementChild.style.transform=`scale(${k})`})}
+const ro=new ResizeObserver(fit);
+function preview(){const P=deckPages();mountPages($('pv'),P);$('ovTitle').textContent=`출력 미리보기 · ${P.length}쪽`;$('ov').classList.add('on');ro.observe($('pv'));fit();$('ov').scrollTop=0;$('bClose').focus()}
+$('bPrev').onclick=preview;$('bPrev2').onclick=preview;$('bClose').onclick=()=>$('ov').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('ov').classList.remove('on');$('addBox').classList.remove('on')}});
+
+
+/* ---------- 출력 · PDF · 링크 ---------- */
+const ART_URL=location.href.split('#')[0];
+const fname=k=>`${(S.info.name||'학생').replace(/[\\/:*?"<>|]/g,'')}님_${MD().l}${S.type==='ipsi'?'진학':'취업'}상담자료_${k}.pdf`;
+async function saveFile(name,blob){
+  const C=window.claude;let d=null;try{d=C?await C.use('downloads'):null}catch(e){d=null}
+  if(d){try{await d.save({filename:name,data:blob});toast('저장했습니다');}catch(e){toast(e&&e.code==='declined'?'저장을 취소했습니다':'저장하지 못했습니다 ('+(e&&e.code||'오류')+')')}return}
+  if(!C){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return}
+  toast('이 화면에서는 파일 저장을 쓸 수 없습니다');
+}
+const busy=(on,t,n,pct)=>{$('busy').classList.toggle('on',on);if(t)$('busyT').textContent=t;$('busyN').textContent=n||'';$('busyBar').style.width=(pct||0)+'%'};
+async function shots(light){
+  window.__LT=light;const P=deckPages();const host=$('cap');
+  const LMAP=[['background:#2A3140','background:#E3E6EB'],['color:#AEB6C4','color:#4B5363'],['#1C2230','#E6E9EE'],['color:#F2C27A','color:#7A4A0A'],['color:#D9C7A8','color:#7A4A0A'],['color:#F4F5F8','color:#14161B'],['color:#D5DAE3','color:#14161B'],['color:#E8EAF0','color:#14161B'],['color:#C9CFDA','color:#4B5363'],['background:#131720','background:#F6F7F9'],['background:#1B2333','background:#F6F7F9'],['background:#0F131B','background:#F6F7F9'],['background:#0F3A44','background:#DDF3F7'],['color:#4FD1E8','color:#0A7389'],['color:#6FDB98','color:#1A7240'],['color:#F2A33A','color:#B05E00'],['solid #262C38','solid #DDE1E7'],['border-top:1px solid #222836','border-top:1px solid #E3E6EB'],['box-shadow:0 0 0 4px #131720','box-shadow:0 0 0 4px #F6F7F9']];
+  const lite=h=>LMAP.reduce((a,[x,y])=>a.split(x).join(y),h);const dot=h=>h.replace(/ ·/g,'&nbsp;·');
+  host.innerHTML=P.map(p=>`<section class="slide${light?' lt':''}">${dot(light?lite(p.h):p.h)}</section>`).join('');[...host.children].forEach((sec,i)=>applyOv(sec,P[i]));window.__LT=false;
+  // 이미지·폰트 준비
+  const urls=[...new Set([...host.innerHTML.matchAll(/url\((img\/[^)]+)\)/g)].map(m=>m[1]))];
+  await Promise.all(urls.map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u})));
+  try{await document.fonts.ready}catch(e){}
+  const out=[],els=[...host.children];
+  for(let i=0;i<els.length;i++){busy(true,null,`${i+1} / ${els.length}장`,(i/els.length)*100);
+    const cv=await html2canvas(els[i],{scale:light?1.7:1.5,backgroundColor:light?'#ffffff':'#0B0D12',logging:false,useCORS:true,windowWidth:1280,windowHeight:720});
+    out.push(cv.toDataURL('image/jpeg',.9))}
+  host.innerHTML='';return out;
+}
+async function makePdf(light){
+  if(!window.jspdf||!window.html2canvas){toast('PDF 도구를 불러오지 못했습니다');return}
+  const bad=pageList().filter(p=>!p[1]);
+  busy(true,light?'인쇄용 PDF 만드는 중':'PDF 만드는 중','준비 중',0);
+  try{
+    const imgs=await shots(light);const {jsPDF}=window.jspdf;let doc;
+    if(light){doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});imgs.forEach((im,i)=>{if(i)doc.addPage('a4','landscape');doc.addImage(im,'JPEG',8,26.1,281,158.06)})}
+    else{doc=new jsPDF({orientation:'landscape',unit:'px',format:[1280,720],hotfixes:['px_scaling'],compress:true});imgs.forEach((im,i)=>{if(i)doc.addPage([1280,720],'landscape');doc.addImage(im,'JPEG',0,0,1280,720)})}
+    busy(false);await saveFile(fname(light?'인쇄용':'화면용'),doc.output('blob'));
+    if(bad.length)toast(`저장했습니다 · 미완성 ${bad.length}장 포함 (${bad.slice(0,3).map(p=>p[0]).join(', ')})`);
+  }catch(e){busy(false);toast('PDF를 만들지 못했습니다');console.error(e)}
+}
+const b64u=u8=>{let t='';for(let i=0;i<u8.length;i+=8192)t+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';const t=atob(x),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u};
+async function packS(o){const raw=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u(z)}return 'p'+b64u(raw)}
+async function unpackS(x){const k=x[0],u=ub64(x.slice(1));if(k==='z'){if(!window.DecompressionStream)throw new Error('old');return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}return JSON.parse(new TextDecoder().decode(u))}
+async function makeLink(){
+  busy(true,'링크 만드는 중','',50);
+  try{const o={...S};delete o.sel;delete o.img;o.deck=(S.deck||[]).map(d=>d.t==='i'?{...d,img:''}:d.t==='c'?{...d,d:Object.fromEntries(Object.entries(d.d).filter(([k])=>!/^img/.test(k)))}:d);const d=await packS(o);busy(false);
+    $('linkUrl').value=ART_URL+'#d='+d;
+    $('linkNote').textContent='로그인 없이 바로 열립니다. 자료는 이 주소 안에만 담겨 있고 어디에도 저장되지 않습니다. 학생·보호자에게만 보내 주세요. (주소 길이 '+($('linkUrl').value.length).toLocaleString()+'자)'+((S.deck||[]).some(d=>d.on&&(d.t==='i'||(d.t==='c'&&/photo/.test(d.layout))))||Object.keys(S.img||{}).length?' · 사진과 이미지 장은 링크에서 빠집니다 (PDF에는 들어감).':'');
+    $('linkBox').classList.add('on');$('linkCopy').focus();
+  }catch(e){busy(false);toast('링크를 만들지 못했습니다')}
+}
+$('linkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('linkUrl').value);toast('링크를 복사했습니다')}catch(e){$('linkUrl').select();toast('주소를 길게 눌러 복사하세요')}};
+$('linkClose').onclick=()=>$('linkBox').classList.remove('on');
+const openHelp=()=>{$('helpBox').classList.add('on');$('helpClose').focus()};$('bHelp').onclick=openHelp;$('helpClose').onclick=()=>{$('helpBox').classList.remove('on');try{localStorage.setItem(KEYB+'-help','1')}catch(e){}};
+
+['bPrint','bPrint2'].forEach(id=>$(id).onclick=()=>makePdf(true));['bPdf','bPdf2'].forEach(id=>$(id).onclick=()=>makePdf(false));['bLink','bLink2'].forEach(id=>$(id).onclick=makeLink);$('vPdf').onclick=()=>makePdf(true);
+async function viewerMode(x){
+  VIEW=true;document.body.classList.add('viewer');$('viewer').hidden=false;$('vTitle').textContent='상담자료 불러오는 중…';
+  try{S=clean(await unpackS(x));
+    $('vTitle').textContent=`${S.info.name||''}님을 위한 상담자료`;$('vNote').textContent=`담당 멘토 ${S.info.mentor||''}`;
+    mountPages($('vpv'),deckPages());
+    const fitV=()=>document.querySelectorAll('#vpv .sframe').forEach(f=>{f.firstElementChild.style.transform=`scale(${f.clientWidth/1280})`});new ResizeObserver(fitV).observe($('vpv'));fitV();
+    $('vPdf').hidden=false;
+  }catch(e){$('vTitle').textContent='자료를 열 수 없습니다';$('vNote').textContent='링크가 잘렸거나 브라우저가 오래되었습니다. 링크 전체를 다시 복사해 열거나, 담당 멘토에게 PDF를 요청해 주세요.'}
+}
+/* ---------- v4 장 구성 · 슬라이드 편집 ---------- */
+const BNAME=k=>({cover:'표지',sum:'상담 정리',str:'강점',center:'입시센터',fair:'입시박람회',jobcenter:'취업센터',jobfair:'채용설명회',benefit:isWeb()?'취업&데뷔작':'학생 혜택',care:'학생 관리',lounge:isWeb()?'스펙업':'SBS라운지',ability:'능력치',fill:'채울 것',gantt:'과정표',phases:'단계별 설명',tt:'시간표 체크',study:'이렇게 공부합니다',out:'이렇게 나옵니다',faq:'FAQ',next:'다음 단계'})[k]||k;
+const NAMEK={'표지':'cover','상담 정리':'sum','강점':'str','입시센터':'center','입시박람회':'fair','취업센터':'jobcenter','채용설명회':'jobfair','학생 혜택':'benefit','취업&데뷔작':'benefit','학생 관리':'care','SBS라운지':'lounge','스펙업':'lounge','능력치':'ability','채울 것':'fill','과정표':'gantt','단계별 설명':'phases','시간표 체크':'tt','이렇게 공부합니다':'study','이렇게 나옵니다':'out','FAQ':'faq','다음 단계':'next'};
+const GNAME=()=>[call()+'님 이야기','학원 소개','맞춤 로드맵','시간표','결과물','마무리'];
+const dName=d=>d.t==='b'?BNAME(d.k):d.t==='c'?'새 장 · '+CL[d.layout].n:'이미지 장';
+function ensureDeck(){const al=DEF[S.type];if(!Array.isArray(S.deck)||!S.deck.length){S.deck=al.map(k=>({t:'b',k,id:'b_'+k,on:true}));return}S.deck=S.deck.filter(d=>d.t!=='b'||al.includes(d.k))}
+
+// 새 장(정해진 칸 안에서 자유롭게) · 이미지 장
+function customHTML(dk,H,FT){
+  const def=CL[dk.layout].d,d=Object.assign({},def,dk.d),A=ACC.includes(dk.acc)?dk.acc:'am',AH=ACCHEX[A];
+  const T=(f,st='',tag='div',cls='')=>`<${tag} data-cs="${f}"${cls?` class="${cls}"`:''} style="white-space:pre-line;${st}">${esc(d[f])}</${tag}>`;
+  const ph=(f,st='')=>{const u=imgURL(d[f]);return `<div data-csimg="${f}" style="border-radius:8px;overflow:hidden;background:#131720 ${u?`url(${u}) center/cover no-repeat`:''};${st}">${u||VIEW?'':`<div class="ph" style="height:100%;min-height:0;border:0">사진 자리</div>`}</div>`};
+  const title=`<span data-cs="title">${esc(d.title).replace(/\[(.+?)\]/g,`<span class="${A}">$1</span>`)}</span>`;
+  const head=H(`<span data-cs="ey">${esc(d.ey)}</span>`,title);let b='';
+  if(dk.layout==='text')b=`<div class="grow card hud" style="display:flex;flex-direction:column;justify-content:center;padding:36px 48px">${T('body','font-size:24px;line-height:1.75;color:#D5DAE3')}</div>`;
+  else if(dk.layout==='photo')b=`<div class="grow" style="display:flex;gap:22px;${dk.v?'flex-direction:row-reverse':''}">${ph('img0','flex:1.25')}<div class="card hud" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:32px">${T('h','font-size:28px;font-weight:900;color:#F4F5F8')}${T('body','font-size:18px;line-height:1.7','div','mu')}</div></div>`;
+  else if(dk.layout==='photo3')b=`<div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${[0,1,2].map(i=>`<div class="pcard">${ph('img'+i,'flex:1;border-radius:0')}<div class="ptx">${T('c'+i,'font-size:17px;font-weight:700;color:#F4F5F8')}${T('s'+i,'','div','mu small')}</div></div>`).join('')}</div>`;
+  else if(dk.layout==='stats')b=`<div class="grow" style="display:flex;flex-direction:column;gap:16px"><div style="flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px">${[0,1,2,3].map(i=>`<div class="card hud" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center">${T('n'+i,`font-family:Oxanium,'Noto Sans KR',sans-serif;font-size:50px;font-weight:700;line-height:1.1;color:${AH}`)}${T('l'+i,'font-size:16px','div','mu')}</div>`).join('')}</div><div class="bar2 cool">${T('body','font-size:16px;flex:1')}</div></div>`;
+  else if(dk.layout==='compare'){const C=`border-bottom:1px solid #262C38;padding:14px 18px;display:flex;align-items:center`;
+    b=`<div class="grow card" style="display:grid;grid-template-columns:170px 1fr 1fr;grid-template-rows:auto repeat(4,1fr);padding:0;overflow:hidden"><div style="${C}"></div>${T('ha',C+';font-size:18px;font-weight:700;color:#AEB6C4')}${T('hb',C+`;font-size:18px;font-weight:900;color:${AH};background:rgba(255,255,255,.03);border-left:2px solid ${AH}`)}${[0,1,2,3].map(i=>`${T('r'+i,C+';font-size:15px;font-weight:700;color:#7D8696')}${T('a'+i,C+';font-size:17px;color:#AEB6C4')}${T('b'+i,C+`;font-size:18px;font-weight:700;color:#F4F5F8;background:rgba(255,255,255,.03);border-left:2px solid ${AH}`)}`).join('')}</div>`}
+  return head+b+FT}
+function imageHTML(dk){const u=imgURL(dk.img);return `<div class="imgsl" style="margin:-38px -60px -28px;flex:1;position:relative;background:#0B0D12 ${u?`url(${u}) center/${dk.fit==='cover'?'cover':'contain'} no-repeat`:''}">${u?'':`<div class="ph" style="position:absolute;inset:60px">이미지를 넣어 주세요<br>캔바에서 PNG로 내려받은 장을 그대로 넣을 수 있습니다</div>`}</div>`}
+
+// 덱 순서대로 페이지 만들기 (all=true면 꺼진 장도 포함)
+function deckPages(all){
+  ensureDeck();const by={};slides().forEach(p=>(by[p.k]=by[p.k]||[]).push(p.h));
+  const pages=[];let lastG=0;
+  S.deck.forEach(d=>{const g=d.t==='b'?GRP[d.k]:lastG;if(d.t==='b'&&d.on)lastG=g;if(!d.on&&!all)return;if(VIEW&&d.t==='i'&&!imgURL(d.img))return;(by[d.t==='b'?d.k:d.id]||[]).forEach((h,pi)=>pages.push({d,id:d.id,pi,h,g,on:d.on}))});
+  const gs=[...new Set(pages.filter(p=>p.on).map(p=>p.g))],names=GNAME();
+  pages.forEach(p=>{const list=gs.includes(p.g)?gs:gs.concat(p.g);const bar=`<div class="tabs" style="display:flex;gap:6px;margin-bottom:4px">${list.map(g=>`<span style="padding:3px 10px;border-radius:12px;font-size:11.5px;${g===p.g?'background:#F2A33A;color:#0B0D12;font-weight:700':'color:#5E6676;border:1px solid #262C38'}">${esc(names[g])}</span>`).join('')}</div>`;p.h=p.h.split('@@TABS').join(bar)});
+  return pages}
+
+// 글자 수정: 원본 글자를 기준으로 '덧씌운 글자'를 저장합니다 (원본은 그대로)
+const LOCK='.numx,.stats4,.hd,.ft,.mh,.fx,.tabs,.ph,[data-lock]';
+const norm=t=>String(t).replace(/ /g,' ').replace(/\s+/g,' ').trim();
+const TN=new WeakMap();
+function applyOv(sec,p,used){
+  const ov=(S.ov||{})[p.id]||{},cnt={},w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT),nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const t=norm(n.nodeValue),el=n.parentElement;if(!t||!el||el.closest('[data-cs],[data-csimg]'))return;
+    const base=p.pi+'|'+t;cnt[base]=(cnt[base]||0)+1;const key=base+'|'+cnt[base],lock=!!el.closest(LOCK)||(!!p.d&&p.d.t==='b'&&FIXED.has(p.d.k)&&/\d/.test(t));
+    TN.set(n,{id:p.id,key,orig:t,lock});
+    if(!lock&&ov[key]!=null){const lead=n.nodeValue.match(/^\s*/)[0],trail=n.nodeValue.match(/\s*$/)[0];n.nodeValue=lead+ov[key]+trail;el.classList.add('ovd');if(used)used.add(p.id+'\n'+key)}})}
+function mountPages(host,pages,frame=true){
+  host.innerHTML=pages.map(p=>frame?`<div class="sframe"><section class="slide">${p.h}</section></div>`:`<section class="slide">${p.h}</section>`).join('');
+  const secs=[...host.querySelectorAll('section.slide')];secs.forEach((s,i)=>applyOv(s,pages[i]));return secs}
+
+// 점검: 넘침 · 조심할 표현
+const BAN=/(보장|100\s?%|무조건|반드시\s?(취업|합격|데뷔)|(취업|합격)\s?확정|전원\s?(취업|합격)|(취업률|합격률|업계)\s?1위)/;
+function checkSec(sec){const w=[];let over=sec.scrollHeight>sec.clientHeight+4;if(!over)for(const el of sec.querySelectorAll('.bd,.grow,.card,.pcard,.bar2,.phase,h1,.big')){if(el.scrollHeight>el.clientHeight+(getComputedStyle(el).overflow==='visible'?20:4)){over=true;break}}
+  if(over)w.push('글이 넘칩니다');const m=norm(sec.textContent).match(BAN);if(m)w.push(`조심할 표현 “${m[0]}”`);return w}
+
+// 페이지 지도 (켜진 장만, 덱 순서대로)
+function pageList(){
+  const base=pageListBase(),by={};base.forEach(x=>{const k=NAMEK[x[0]];if(k)by[k]=x});ensureDeck();const out=[];
+  S.deck.forEach(d=>{if(!d.on)return;
+    if(d.t==='b'){const x=by[d.k];if(x)out.push([x[0],x[1],x[2],d.id,x[4]])}
+    else if(d.t==='c'){const def=CL[d.layout].d,f=Object.assign({},def,d.d),ks=Object.keys(def);const same=ks.filter(k=>!/^img/.test(k)&&f[k]===def[k]).length,noimg=ks.filter(k=>/^img/.test(k)&&!imgURL(f[k])).length;
+      out.push([dName(d),!same&&!noimg,same?`기본 문구 ${same}곳 그대로`:noimg?`사진 ${noimg}장 비어 있음`:'',d.id])}
+    else out.push([dName(d),!!imgURL(d.img),'이미지를 넣어 주세요',d.id])});
+  return out}
+
+// 구성 프리셋
+const DKEY='sbs-consult-builder-decks';
+const loadD=()=>{try{const o=JSON.parse(localStorage.getItem(DKEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
+const PRESET_BUILTIN={'기본 전체 구성':null,'핵심 8장 (짧은 상담)':['cover','sum','str','ability','gantt','tt','out','next']};
+function renderPresets(){const own=loadD();$('presetSel').innerHTML='<option value="">구성 불러오기…</option><optgroup label="기본">'+Object.keys(PRESET_BUILTIN).map(k=>`<option value="b:${esc(k)}">${esc(k)}</option>`).join('')+'</optgroup>'+(Object.keys(own).length?'<optgroup label="내가 저장한 구성">'+Object.keys(own).map(k=>`<option value="u:${esc(k)}">${esc(k)}${own[k].type&&own[k].type!==S.type?` (${own[k].type==='ipsi'?'진학':'취업'})`:''}</option>`).join('')+'</optgroup>':'');$('presetDel').hidden=true}
+function applyPreset(items){const al=DEF[S.type];S.deck=cleanDeck(items.filter(x=>x.t!=='b'||al.includes(x.k)).map(x=>x.t==='b'?x:Object.assign(JSON.parse(JSON.stringify(x)),{id:''})))||[];if(!S.deck.length)S.deck=null;ensureDeck();CUR=S.deck[0].id;CURPI=0;renderDeck();soft()}
+
+// 편집 화면 상태
+let MODE='form',CUR=null,CURPI=0,DRAG=null,PAGES=[],USED=new Set();
+const curD=()=>S.deck.find(d=>d.id===CUR);
+function setMode(m){MODE=m==='deck'?'deck':'form';document.body.classList.toggle('deck',MODE==='deck');$('deckView').hidden=MODE!=='deck';document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===MODE));try{localStorage.setItem(KEYB+'-mode',MODE)}catch(e){}closePop();if(MODE==='deck')renderDeck();window.scrollTo(0,0)}
+function renderDeck(){
+  if(MODE!=='deck')return;ensureDeck();if(!curD()){CUR=S.deck[0].id;CURPI=0}
+  PAGES=deckPages(true);USED=new Set();
+  const PL=pageList(),plBy={};PL.forEach(p=>plBy[p[3]]=p);
+  const firstOf={},countOf={};PAGES.forEach((p,i)=>{countOf[p.id]=(countOf[p.id]||0)+1;if(firstOf[p.id]==null)firstOf[p.id]=i});
+  const on=S.deck.filter(d=>d.on).length;
+  $('dSum').textContent=`켜진 장 ${on}개 · 출력 ${PAGES.filter(p=>p.on).length}쪽 · 끌어서 순서를 바꿉니다`;
+  $('dItems').innerHTML=S.deck.map((d,i)=>{const pi=firstOf[d.id];const n=countOf[d.id]||0;
+    return `<li class="di${d.id===CUR?' cur':''}${d.on?'':' off'}" draggable="true" data-did="${d.id}" aria-current="${d.id===CUR}"><span class="hd2" aria-hidden="true">⋮⋮</span><div class="th">${pi!=null?`<section class="slide" data-tpi="${pi}">${PAGES[pi].h}</section>`:'<div class="thx">이번 자료에는<br>해당 없음</div>'}</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="nm">${String(i+1).padStart(2,'0')} ${esc(dName(d))}${d.t==='b'&&FIXED.has(d.k)?' <span class="tagf">고정값</span>':''}</span><span class="st" data-st="${d.id}">${d.on?'':'꺼짐 · 출력 안 됨'}${n>1?` · ${n}쪽`:''}</span></div></li>`}).join('');
+  // 썸네일에 수정 반영 + 점검
+  const warn={};document.querySelectorAll('#dItems section[data-tpi]').forEach(sec=>{const p=PAGES[+sec.dataset.tpi];applyOv(sec,p,USED)});
+  document.querySelectorAll('#dItems section[data-tpi]').forEach(sec=>{const p=PAGES[+sec.dataset.tpi];if(!p.on)return;const w=checkSec(sec);if(w.length)warn[p.id]=(warn[p.id]||[]).concat(w)});
+  S.deck.forEach(d=>{const el=document.querySelector(`[data-st="${d.id}"]`);if(!el||!d.on)return;const p=plBy[d.id];const ws=(warn[d.id]||[]).slice();if(p&&!p[1]&&p[2])ws.unshift(p[2]);if(!countOf[d.id])ws.unshift(d.k==='fair'?'행사 종료 — 자동 제외':'이번 자료에는 나오지 않음');if(ws.length){el.textContent=(el.textContent?el.textContent+' · ':'')+ws.join(' · ');el.classList.add('w')}else if(!el.textContent){el.textContent='✓ 준비됨'}});
+  renderCanvas(warn[CUR]||[]);
+}
+function renderCanvas(ws){
+  const d=curD();const mine=PAGES.filter(p=>p.id===CUR);if(CURPI>=mine.length)CURPI=0;const p=mine[CURPI];
+  const ovN=Object.keys((S.ov||{})[CUR]||{}).length;
+  const i=S.deck.indexOf(d);
+  let t=`<span class="nm">${String(i+1).padStart(2,'0')} ${esc(dName(d))}</span><button class="btn sm" type="button" data-da="toggle">${d.on?'이 장 빼기':'이 장 다시 넣기'}</button><button class="btn sm" type="button" data-da="up" ${i?'':'disabled'} aria-label="앞으로">↑</button><button class="btn sm" type="button" data-da="down" ${i<S.deck.length-1?'':'disabled'} aria-label="뒤로">↓</button>`;
+  if(mine.length>1)t+=`<span class="note">${CURPI+1} / ${mine.length}쪽</span><button class="btn sm" type="button" data-da="pg:-1" ${CURPI?'':'disabled'}>◀</button><button class="btn sm" type="button" data-da="pg:1" ${CURPI<mine.length-1?'':'disabled'}>▶</button>`;
+  if(d.t==='c'){t+=`<span class="note" style="margin-left:6px">강조색</span>${ACC.map(a=>`<button type="button" class="chip sm" data-da="acc:${a}" aria-pressed="${d.acc===a}"><i class="dot" style="background:${ACCHEX[a]}"></i>${({am:'주황',cy:'청록',gr:'초록'})[a]}</button>`).join('')}`;if(d.layout==='photo')t+=`<button class="btn sm" type="button" data-da="flip">사진 ${d.v?'왼쪽으로':'오른쪽으로'}</button>`}
+  if(d.t==='i')t+=`<label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">${d.img?'이미지 바꾸기':'이미지 넣기'}<input type="file" accept="image/*" data-dimg="slide" hidden></label><button class="btn sm" type="button" data-da="fit">${d.fit==='cover'?'전체 보이게':'화면 꽉 채우기'}</button>`;
+  if(d.t!=='b')t+=`<button class="btn sm" type="button" data-da="dup">복제</button><button class="btn sm" type="button" data-da="del" style="color:var(--warn)">삭제</button>`;
+  if(ovN)t+=`<button class="btn sm" type="button" data-da="reset">이 장 글자 수정 되돌리기 (${ovN})</button>`;
+  $('dTool').innerHTML=t;
+  if(p){const sc=mountPages($('cv'),[p],false);fitCv();if(d.on)checkSec(sc[0]).forEach(w=>{if(!ws.includes(w))ws.push(w)})}else $('cv').innerHTML=`<div class="thx" style="height:100%;font-size:16px">${d.k==='fair'?'입시박람회 행사가 끝나 자동으로 빠졌습니다.':'이 장은 지금 학과·유형에서는 나오지 않습니다.'}</div>`;
+  const orphan=Object.keys((S.ov||{})[CUR]||{}).filter(k=>!USED.has(CUR+'\n'+k)).length;
+  const msgs=[];if(!d.on)msgs.push('이 장은 꺼져 있어 출력·링크에 나오지 않습니다.');ws.forEach(w=>msgs.push(w==='글이 넘칩니다'?'글이 넘칩니다 — 글을 줄이거나 ① 내용 입력에서 문장을 짧게 고쳐 주세요.':w+' — 과장 광고로 보일 수 있어 다른 표현을 권합니다.'));
+  if(orphan)msgs.push(`원본 내용이 바뀌어 적용되지 않는 글자 수정이 ${orphan}개 있습니다. <button class="btn sm" type="button" data-da="prune">정리</button>`);
+  $('dWarn').innerHTML=msgs.map(m=>`<div class="wbox">${m}</div>`).join('');
+}
+function fitCv(){const s=$('cv').querySelector('.slide');if(s)s.style.transform=`scale(${$('cv').clientWidth/1280})`}
+new ResizeObserver(fitCv).observe($('cv'));
+
+// 글자 고치기 창
+let POP=null;
+function closePop(){POP=null;$('pop').hidden=true}
+function openPop(e,info){
+  POP=info;const box=$('pop');
+  if(info.lock){box.innerHTML=`<b>🔒 잠긴 값입니다</b><div class="note">수치·실적·학원 연락처처럼 모든 자료에 똑같이 나가야 하는 값은 여기서 바꾸지 않습니다. 바꿀 일이 있으면 관리자에게 알려 주세요.</div><div class="row"><button class="btn sm" type="button" id="popX">닫기</button></div>`}
+  else box.innerHTML=`<b style="font-size:14px">${info.label||'글자 고치기'}</b><textarea id="popT" rows="${info.multi?4:2}">${esc(info.cur)}</textarea><div class="note">${info.multi?'Enter = 줄바꿈 · Ctrl+Enter = 적용':'Enter = 적용'}${info.orig!=null&&info.orig!==info.cur?` · 원래: ${esc(info.orig.length>40?info.orig.slice(0,40)+'…':info.orig)}`:''}</div><div class="row"><button class="btn sm pri" type="button" id="popOk">적용</button>${info.canReset?'<button class="btn sm" type="button" id="popR">원래대로</button>':''}<button class="btn sm" type="button" id="popX">취소</button></div>`;
+  box.hidden=false;const W=box.offsetWidth,Hh=box.offsetHeight;box.style.left=Math.max(8,Math.min(innerWidth-W-8,e.clientX-W/2))+'px';box.style.top=(e.clientY+16+Hh>innerHeight?Math.max(8,e.clientY-Hh-16):e.clientY+16)+'px';
+  const ta=$('popT');if(ta){ta.focus();ta.select()}else $('popX').focus()}
+function popApply(reset){if(!POP)return;const v=reset?null:$('popT').value;POP.set(v);closePop();renderDeck();soft()}
+$('pop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='popOk')popApply(false);else if(b.id==='popR')popApply(true);else if(b.id==='popX')closePop()});
+$('pop').addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();return}if(e.target.id==='popT'&&e.key==='Enter'&&!e.isComposing&&(POP&&POP.multi?(e.ctrlKey||e.metaKey):!e.shiftKey)){e.preventDefault();popApply(false)}});
+document.addEventListener('pointerdown',e=>{if(POP&&!e.target.closest('#pop')&&!e.target.closest('#cv'))closePop()});
+
+$('cv').addEventListener('click',e=>{
+  const d=curD();if(!d)return;
+  const ci=e.target.closest('[data-csimg]');if(ci&&d.t==='c'){pickFile(async f=>{d.d[ci.dataset.csimg]=await putImg(await readImg(f));renderDeck();soft()});return}
+  if(d.t==='i'&&!d.img){pickFile(async f=>{d.img=await putImg(await readImg(f,1600));renderDeck();soft()});return}
+  const cs=e.target.closest('[data-cs]');if(cs&&d.t==='c'){const f=cs.dataset.cs,def=CL[d.layout].d[f];openPop(e,{label:'글자 고치기 · [대괄호] = 강조색',cur:d.d[f]??def,orig:def,multi:/^(body|title|a\d|b\d)$/.test(f),canReset:d.d[f]!=null&&d.d[f]!==def,set:v=>{if(v==null)delete d.d[f];else d.d[f]=v}});return}
+  let n=null;
+  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(e.clientX,e.clientY);n=r&&r.startContainer}else if(document.caretPositionFromPoint){const r=document.caretPositionFromPoint(e.clientX,e.clientY);n=r&&r.offsetNode}
+  if(!n||n.nodeType!==3||!TN.has(n))n=[...e.target.childNodes].find(c=>c.nodeType===3&&TN.has(c));
+  if(!n)return;const info=TN.get(n);const ov=(S.ov||{})[info.id]||{};
+  openPop(e,{lock:info.lock,cur:ov[info.key]??info.orig,orig:info.orig,canReset:ov[info.key]!=null,set:v=>{S.ov=S.ov||{};const m=S.ov[info.id]=S.ov[info.id]||{};if(v==null||norm(v)===info.orig)delete m[info.key];else m[info.key]=v;if(!Object.keys(m).length)delete S.ov[info.id]}})});
+$('cv').addEventListener('mouseover',e=>{document.querySelectorAll('#cv .hov').forEach(x=>x.classList.remove('hov'));const el=e.target;if(el.closest('[data-cs],[data-csimg]'))return;if([...el.childNodes].some(c=>c.nodeType===3&&TN.has(c))){el.classList.add('hov');el.classList.toggle('lk',!!el.closest(LOCK))}});
+function pickFile(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{if(i.files&&i.files[0])cb(i.files[0]).catch(()=>toast('사진을 불러오지 못했습니다'))};i.click()}
+
+// 장 목록: 고르기 · 끌어서 순서 바꾸기
+$('dItems').addEventListener('click',e=>{const li=e.target.closest('[data-did]');if(!li)return;CUR=li.dataset.did;CURPI=0;closePop();renderDeck();if(innerWidth<900)$('dTool').scrollIntoView({behavior:'smooth',block:'start'})});
+$('dItems').addEventListener('dragstart',e=>{const li=e.target.closest('[data-did]');if(!li)return;DRAG=li.dataset.did;try{e.dataTransfer.setData('text/plain',DRAG);e.dataTransfer.effectAllowed='move'}catch(_){}});
+$('dItems').addEventListener('dragover',e=>{const li=e.target.closest('[data-did]');if(!li||!DRAG)return;e.preventDefault();const r=li.getBoundingClientRect(),after=e.clientY>r.top+r.height/2;document.querySelectorAll('.di.db,.di.da').forEach(x=>x.classList.remove('db','da'));li.classList.add(after?'da':'db')});
+$('dItems').addEventListener('dragleave',e=>{const li=e.target.closest('[data-did]');if(li)li.classList.remove('db','da')});
+$('dItems').addEventListener('drop',e=>{const li=e.target.closest('[data-did]');if(!li||!DRAG)return;e.preventDefault();const after=li.classList.contains('da');const from=S.deck.findIndex(d=>d.id===DRAG);const [m]=S.deck.splice(from,1);let to=S.deck.findIndex(d=>d.id===li.dataset.did);if(after)to++;S.deck.splice(to,0,m);DRAG=null;CUR=m.id;renderDeck();soft()});
+$('dItems').addEventListener('dragend',()=>{DRAG=null;document.querySelectorAll('.di.db,.di.da').forEach(x=>x.classList.remove('db','da'))});
+
+// 도구 막대
+$('deckView').addEventListener('click',e=>{const b=e.target.closest('[data-da]');if(!b)return;const d=curD();if(!d)return;const a=b.dataset.da,i=S.deck.indexOf(d);
+  if(a==='toggle')d.on=!d.on;
+  else if(a==='up'&&i>0){S.deck.splice(i,1);S.deck.splice(i-1,0,d)}
+  else if(a==='down'&&i<S.deck.length-1){S.deck.splice(i,1);S.deck.splice(i+1,0,d)}
+  else if(a.startsWith('pg:')){CURPI+=+a.slice(3);renderCanvas([]);return}
+  else if(a.startsWith('acc:'))d.acc=a.slice(4);
+  else if(a==='flip')d.v=d.v?0:1;
+  else if(a==='fit')d.fit=d.fit==='cover'?'contain':'cover';
+  else if(a==='dup'){const c=JSON.parse(JSON.stringify(d));c.id=(d.t==='c'?'c_':'i_')+uid();S.deck.splice(i+1,0,c);if(S.ov&&S.ov[d.id])S.ov[c.id]=JSON.parse(JSON.stringify(S.ov[d.id]));CUR=c.id;toast('복제했습니다')}
+  else if(a==='del'){if(!arm('del'+d.id,'한 번 더 누르면 이 장을 지웁니다'))return;S.deck.splice(i,1);if(S.ov)delete S.ov[d.id];CUR=(S.deck[i]||S.deck[i-1]||S.deck[0]).id}
+  else if(a==='reset'){if(!arm('reset'+d.id,'한 번 더 누르면 이 장의 글자 수정을 모두 되돌립니다'))return;if(S.ov)delete S.ov[d.id];toast('원래 글자로 되돌렸습니다')}
+  else if(a==='prune'){const m=(S.ov||{})[d.id]||{};Object.keys(m).forEach(k=>{if(!USED.has(d.id+'\n'+k))delete m[k]});if(!Object.keys(m).length&&S.ov)delete S.ov[d.id]}
+  else return;
+  closePop();renderDeck();soft()});
+$('deckView').addEventListener('change',async e=>{const t=e.target;if(t.dataset.dimg!=='slide'||!t.files||!t.files[0])return;const d=curD();if(!d||d.t!=='i')return;try{d.img=await putImg(await readImg(t.files[0],1600));renderDeck();soft()}catch(x){toast('이미지를 불러오지 못했습니다')}});
+
+// 장 추가
+function openAdd(){ensureDeck();const have=new Set(S.deck.filter(d=>d.t==='b').map(d=>d.k));const miss=DEF[S.type].filter(k=>!have.has(k));
+  $('addBody').innerHTML=`${miss.length?`<div class="cgt">뺐던 기본 장 다시 넣기</div><div class="addgrid">${miss.map(k=>`<button type="button" class="addc" data-addb="${k}"><b>${esc(BNAME(k))}</b><span>${FIXED.has(k)?'학원 소개 · 고정값':'상담 내용으로 자동 생성'}</span></button>`).join('')}</div>`:''}
+  <div class="cgt">새 장 만들기 — 정해진 칸 안에서 글·사진을 자유롭게</div><div class="addgrid">${Object.entries(CL).map(([k,v])=>`<button type="button" class="addc" data-addc="${k}"><b>${v.n}</b><span>${v.s}</span></button>`).join('')}</div>
+  <div class="cgt">이미지로 장 넣기</div><div class="addgrid"><label class="addc" style="cursor:pointer"><b>이미지 파일 고르기</b><span>캔바에서 PNG로 내려받은 16:9 장을 그대로 넣습니다</span><input type="file" accept="image/*" data-addi="1" hidden></label></div>`;
+  $('addBox').classList.add('on');(($('addBody').querySelector('button'))||$('addClose')).focus()}
+function insertAfterCur(item){const i=S.deck.findIndex(d=>d.id===CUR);S.deck.splice(i<0?S.deck.length:i+1,0,item);CUR=item.id;CURPI=0;$('addBox').classList.remove('on');renderDeck();soft()}
+$('addBox').addEventListener('click',e=>{if(e.target.id==='addClose'||e.target===$('addBox')){$('addBox').classList.remove('on');return}const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.addb)insertAfterCur({t:'b',k:b.dataset.addb,id:'b_'+b.dataset.addb,on:true});
+  else if(b.dataset.addc){insertAfterCur({t:'c',id:'c_'+uid(),layout:b.dataset.addc,acc:'am',v:0,on:true,d:{}});toast('새 장을 넣었습니다 · 글자를 눌러 고치세요')}});
+$('addBox').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.addi||!t.files||!t.files[0])return;try{const id=await putImg(await readImg(t.files[0],1600));insertAfterCur({t:'i',id:'i_'+uid(),img:id,fit:'contain',on:true})}catch(x){toast('이미지를 불러오지 못했습니다')}});
+$('dAdd').onclick=openAdd;
+
+// 프리셋 저장·불러오기
+$('presetSel').onchange=e=>{const v=e.target.value;$('presetDel').hidden=!v.startsWith('u:');};
+$('presetLoad').onclick=()=>{const v=$('presetSel').value;if(!v){toast('불러올 구성을 고르세요');return}if(!arm('pl'+v,'한 번 더 누르면 지금 장 구성을 바꿉니다 · 글자 수정은 유지됩니다'))return;
+  if(v.startsWith('b:')){const ks=PRESET_BUILTIN[v.slice(2)];applyPreset((ks||DEF[S.type]).map(k=>({t:'b',k,on:true})))}else{const p=loadD()[v.slice(2)];if(p)applyPreset(p.items||[])}toast('구성을 불러왔습니다')};
+$('presetSave').onclick=()=>{const name=$('presetName').value.trim()||`${MD().l} ${S.type==='ipsi'?'진학':'취업'} ${S.deck.filter(d=>d.on).length}장 구성`;const o=loadD();o[name]={type:S.type,items:S.deck.map(d=>JSON.parse(JSON.stringify(d)))};try{localStorage.setItem(DKEY,JSON.stringify(o));$('presetName').value='';renderPresets();toast(`‘${name}’ 구성을 저장했습니다`)}catch(e){toast('저장 공간이 막혀 있습니다')}};
+$('presetDel').onclick=()=>{const v=$('presetSel').value;if(!v.startsWith('u:'))return;if(!arm('pd'+v,'한 번 더 누르면 이 구성을 지웁니다'))return;const o=loadD();delete o[v.slice(2)];try{localStorage.setItem(DKEY,JSON.stringify(o))}catch(e){}renderPresets();toast('구성을 지웠습니다')};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('map').addEventListener('click',e=>{const li=e.target.closest('[data-mid]');if(!li)return;CUR=li.dataset.mid;CURPI=0;setMode('deck')});
+
+const vm=(location.hash||'').match(/^#d=([zp][A-Za-z0-9_-]+)$/);
+(async()=>{
+  if(vm){viewerMode(vm[1]);return}
+  await loadImgs();
+  // 예시는 처음 연 브라우저에서 한 번만 채웁니다 (새로고침해도 쓰던 내용을 덮지 않음)
+  let seen=true;try{seen=!!localStorage.getItem(KEYB+'-seen')||!!localStorage.getItem(KEYB+'-help')||Object.keys(localStorage).some(k=>k.startsWith(KEYB+'-')&&!/-(last|lastm|mode)$/.test(k))}catch(e){}
+  if(!seen&&!S.info.name&&!S.segs.length){if(S.type==='ipsi')exA();else exB()}
+  try{localStorage.setItem(KEYB+'-seen','1');if(!localStorage.getItem(KEYB+'-help'))setTimeout(openHelp,300)}catch(e){}
+  migrateImgs();renderAll();let m='form';try{m=localStorage.getItem(KEYB+'-mode')||'form'}catch(e){}setMode(m);
+})();
+}
+</script>
+</body>
+</html>

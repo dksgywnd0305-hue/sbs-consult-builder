@@ -212,26 +212,81 @@ body.deck .wrap{display:none}
 .map li[data-mid]{cursor:pointer}.map li[data-mid]:hover{outline:1px solid var(--acc)}
 .slide .gr{color:#6FDB98}.lt .gr{color:#1A7240!important}
 .lt .imgsl{background-color:#fff!important}
+
+/* ===== 2-A 학생 목록 · 화면 흐름 · 상담 화면 ===== */
+body.lst .stu{display:none!important}body.lst .wrap{display:none}
+body[data-scr=prep] [data-st]:not([data-st~=prep]),body[data-scr=finish] [data-st]:not([data-st~=finish]),body[data-scr=all] [data-st]:not([data-st~=all]){display:none!important}
+body[data-scr=prep] .sec .num,body[data-scr=finish] .sec .num{display:none}
+.stuname{font-weight:900;font-size:15px;display:flex;gap:6px;align-items:baseline}
+#stuStatus{width:auto;min-height:36px;font-size:14px;padding:4px 8px}
+#listView{padding:20px max(3vw,16px) 60px;max-width:1100px;margin:0 auto}
+.lv{display:flex;flex-direction:column;gap:12px}
+.lrows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 170px 84px auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.lrow:hover{border-color:var(--acc)}
+.lmain{display:flex;flex-direction:column;gap:2px}.lmain b{font-size:16px}
+.lwhen{font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:2px}.today{color:var(--acc)}.past{color:var(--warn)}.stale{font-size:12px;color:var(--warn);font-weight:500}
+.badge{font-size:12px;font-weight:700;border-radius:10px;padding:3px 9px;text-align:center;white-space:nowrap}.b-prep{background:var(--acc-soft);color:var(--acc)}.b-done{background:var(--warn-soft);color:var(--warn)}.b-sent{background:var(--ok-soft);color:var(--ok)}
+.lact{display:flex;gap:6px}
+@media(max-width:760px){.lrow{grid-template-columns:1fr auto}.lact{grid-column:1/-1}}
+.tagc{color:var(--acc);border-color:var(--acc)}
+.flash{outline:3px solid var(--warn);outline-offset:4px;border-radius:8px;transition:outline-color .3s}
+.finl{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:14px}.finl li[data-mid]{cursor:pointer}.finl li[data-mid]:hover{color:var(--acc)}
+#pres{position:fixed;inset:0;z-index:70;background:#05070A;display:flex;flex-direction:column}#pres[hidden]{display:none}
+.pbar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0F1115;color:#E8EAF0;flex-wrap:wrap}.pbar .note{color:#9AA2B1}
+.pbody{flex:1;display:flex;min-height:0}
+#presStage{flex:1;position:relative;overflow:hidden;cursor:pointer;outline:none}
+#presStage .slide,#presentOnly .slide{position:absolute;left:0;top:0;transform-origin:0 0}
+#presNotes{width:360px;overflow:auto;background:var(--card);color:var(--ink);padding:12px;display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--line)}
+#pres.nonotes #presNotes{display:none}
+@media(max-width:900px){.pbody{flex-direction:column}#presNotes{width:auto;max-height:45vh;border-left:0;border-top:1px solid var(--line)}}
+.ntb{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.nck{flex-direction:row;align-items:flex-start;gap:8px;font-size:14px;color:var(--ink);font-weight:500}.nck input{width:18px;min-height:18px;margin-top:3px;flex:none}
+.nmemo{white-space:pre-line;font-size:13.5px;line-height:1.6}
+.nax{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+body.presing{overflow:hidden}
+#presentOnly{position:fixed;inset:0;background:#000;display:none}body.present #presentOnly{display:block}
 </style>
 </head>
 <body>
 <div class="top">
   <h1>상담자료 빌더</h1>
-  <div class="mode" role="group" aria-label="화면"><button type="button" data-mode="form" aria-pressed="true">① 내용 입력</button><button type="button" data-mode="deck" aria-pressed="false">② 슬라이드 편집</button></div>
-  <div class="meter" aria-live="polite"><span>완성</span><div class="bar"><i id="mbar" style="width:0"></i></div><b id="mtxt">0 / 0</b></div>
+  <button class="btn sm" type="button" id="bList">학생 목록</button>
+  <span class="stuname stu" id="stuName"></span><select id="stuStatus" class="stu" aria-label="진행 상태"><option value="prep">준비 중</option><option value="done">상담 완료</option><option value="sent">발송 완료</option></select>
+  <div class="mode stu" role="group" aria-label="화면"><button type="button" data-mode="prep">① 준비</button><button type="button" data-mode="consult">② 상담</button><button type="button" data-mode="finish">③ 마무리</button><button type="button" data-mode="all">전체 입력</button><button type="button" data-mode="deck">슬라이드 편집</button></div>
+  <div class="meter stu" aria-live="polite"><span>완성</span><div class="bar"><i id="mbar" style="width:0"></i></div><b id="mtxt">0 / 0</b></div>
   <div class="sp"></div>
   <button class="btn" id="bHelp" type="button">사용법</button>
-  <button class="btn" id="exB" type="button">예시 채우기</button>
-  <button class="btn" id="bClear" type="button">비우기</button>
-  <button class="btn" id="bPrev" type="button">미리보기</button>
-  <button class="btn pri" id="bPrint" type="button">출력 (인쇄용)</button>
-  <button class="btn pri" id="bPdf" type="button">PDF 파일</button>
-  <button class="btn pri" id="bLink" type="button">링크</button>
+  <button class="btn stu" id="exB" type="button">예시 채우기</button>
+  <button class="btn stu" id="bClear" type="button">비우기</button>
+  <button class="btn stu" id="bPrev" type="button">미리보기</button>
+  <button class="btn pri stu" id="bPrint" type="button">출력 (인쇄용)</button>
+  <button class="btn pri stu" id="bPdf" type="button">PDF 파일</button>
+  <button class="btn pri stu" id="bLink" type="button">링크</button>
 </div>
 
+
+<div id="listView" hidden><div class="lv">
+ <div class="row" style="justify-content:space-between;align-items:center"><h2 style="font-size:22px;font-weight:900">내 학생</h2><button class="btn pri" type="button" id="bNew">+ 새 학생</button></div>
+ <div class="chips" id="lfTabs"></div>
+ <ul id="lRows" class="lrows"></ul>
+ <div class="note">상담일이 가까운 순서로 보입니다 · 학생 자료는 지금 이 브라우저에 저장됩니다 (로그인 연결 후 다른 PC에서도 이어집니다)</div>
+</div></div>
 <div class="wrap">
 <main class="main">
-  <section class="sec">
+  <section class="sec" data-st="prep all">
+    <header><span class="ch">준비</span><h2>컨텍 정리</h2><span class="hint">인트라넷 컨텍 내용을 보고 내 말로 정리하세요 · 이 칸은 멘토만 보며 자료에는 나오지 않습니다</span></header>
+    <div class="grid3"><label>컨텍일<input type="date" data-k="contact"></label><label>상담 예정일<input type="date" data-k="consult"></label></div>
+    <label style="margin-top:10px">컨텍 메모 (3~5줄)<textarea data-k="memo" rows="4" placeholder="예) 직장인 3년 차, 평일 7시 이후 가능. 블렌더 독학 6개월. 서브컬처 캐릭터 모델러 희망. 기간·비용 걱정이 큼."></textarea></label>
+    <div class="sub">상담에서 꼭 확인할 것 3개 <span class="hint" style="font-weight:400">— 컨텍 때 못 물어본 것 · ② 상담 화면 메모에 뜹니다</span></div>
+    <div class="grid3" id="ckGrid"></div>
+    <div class="note" style="margin-top:8px">아래 칸은 컨텍에서 들은 만큼만 초안으로 채우세요 · 강점·능력치·배우려는 이유는 상담에서 학생과 함께 채웁니다</div>
+  </section>
+  <section class="sec" data-st="finish">
+    <header><span class="ch">마무리</span><h2>상담 후 마무리</h2><span class="hint">상담에서 들은 내용으로 남은 칸을 채우고 보냅니다</span></header>
+    <div id="finBox"></div>
+  </section>
+  <section class="sec" data-st="prep all">
     <header><span class="ch">IB</span><span class="num">STEP 1</span><h2>상담 유형 · 학생 정보</h2><span class="pg">01 표지</span></header>
     <div class="row" style="margin-bottom:10px;align-items:center"><div class="seg2" role="group" aria-label="학과"><button type="button" data-major="game">게임</button><button type="button" data-major="webtoon">웹툰</button><button type="button" data-major="novel">웹소설</button></div><div class="seg2" role="group" aria-label="상담 유형"><button type="button" data-type="ipsi">진학 (입시)</button><button type="button" data-type="job">취업</button></div><span class="hint" id="typeHint">학과 × 유형마다 작성 중인 내용이 따로 저장됩니다 · 바꿔도 지워지지 않습니다</span></div>
     <div class="grid3">
@@ -244,32 +299,32 @@ body.deck .wrap{display:none}
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" data-st="prep finish all">
     <header><span class="ch">IB</span><span class="num">STEP 2</span><h2>상대방 이야기</h2><span class="pg">02 상담 정리 · 03 강점</span><span class="hint">상담하면서 아래 질문을 그대로 물어보고, 학생이 한 말을 적으세요 · 부족한 점은 여기서 꺼내지 않습니다</span></header>
     <div class="grid2" id="sumGrid"></div>
-    <div class="box" style="margin-top:12px"><div class="q">“왜 지금 배우려고 해요? 이유 세 가지만 말해 줄래요?”</div><div class="qs">→ 02 상담 정리 맨 아래 띠 · 번호를 붙여 한 줄로</div><input aria-label="배우려는 이유" data-k="sum.why" placeholder="① ___ ② ___ ③ ___"><div class="exh" id="exWhy"></div></div>
-    <div class="sub">강점 2개 <span class="hint" style="font-weight:400">— 상담 중 학생이 가장 신나서 말한 것 · 꾸준히 해 온 것</span></div>
-    <div class="grid2" id="strGrid"></div>
-    <div class="box" style="margin-top:12px"><div class="q">멘토 한마디 — 상담을 마치며 이 학생에게 꼭 해 주고 싶은 말</div><div class="qs">→ 03 강점 맨 아래 · “상담에서 ○○님이 가장 오래 이야기한 건 ___였습니다. ___” 틀로 쓰면 쉽습니다</div><input aria-label="멘토 한마디" data-k="ib.note" placeholder="상담에서 ○○님이 가장 오래 이야기한 건 ___였습니다. 이 ___이 버티는 힘이 됩니다."><div class="exh" id="exNote"></div></div>
+    <div class="box" data-st="finish all" style="margin-top:12px"><div class="q">“왜 지금 배우려고 해요? 이유 세 가지만 말해 줄래요?”</div><div class="qs">→ 02 상담 정리 맨 아래 띠 · 번호를 붙여 한 줄로</div><input aria-label="배우려는 이유" data-k="sum.why" placeholder="① ___ ② ___ ③ ___"><div class="exh" id="exWhy"></div></div>
+    <div class="sub" data-st="finish all">강점 2개 <span class="hint" style="font-weight:400">— 상담 중 학생이 가장 신나서 말한 것 · 꾸준히 해 온 것</span></div>
+    <div class="grid2" id="strGrid" data-st="finish all"></div>
+    <div class="box" data-st="finish all" style="margin-top:12px"><div class="q">멘토 한마디 — 상담을 마치며 이 학생에게 꼭 해 주고 싶은 말</div><div class="qs">→ 03 강점 맨 아래 · “상담에서 ○○님이 가장 오래 이야기한 건 ___였습니다. ___” 틀로 쓰면 쉽습니다</div><input aria-label="멘토 한마디" data-k="ib.note" placeholder="상담에서 ○○님이 가장 오래 이야기한 건 ___였습니다. 이 ___이 버티는 힘이 됩니다."><div class="exh" id="exNote"></div></div>
   </section>
 
-  <section class="sec">
+  <section class="sec" data-st="prep all">
     <header><span class="ch">학원소개</span><span class="num">STEP 3</span><h2>학원 시스템 (고정값)</h2><span class="pg" id="fxPages"></span></header>
     <div class="hint" style="margin-bottom:10px">학원 소개 장은 기본 문구가 들어 있습니다 · 여기서는 ‘이 학생은 이렇게’만 쓰고, 문구를 바꾸려면 ② 슬라이드 편집에서 글자를 누르세요 (수치는 잠겨 있음)</div>
     <div id="fxBox"></div>
   </section>
 
-  <section class="sec">
+  <section class="sec" data-st="prep finish all">
     <header><span class="ch">컨설팅</span><span class="num">STEP 4</span><h2>과정 · 현재 능력치 · 채울 것</h2><span class="pg">09 능력치 · 10 채울 것</span></header>
-    <div id="deptRow"></div>
-    <div id="courseGroups"></div>
-    <div class="sub">현재 능력치 <span class="hint" id="axNote"></span></div>
-    <div id="axes"></div>
-    <div class="sub">채울 것 3개 <span class="hint">해결 단계는 STEP 5 과정표에서 고릅니다</span></div>
-    <div class="grid3" id="fillGrid"></div>
+    <div id="deptRow" data-st="prep all"></div>
+    <div id="courseGroups" data-st="prep all"></div>
+    <div class="sub" data-st="finish all">현재 능력치 <span class="hint" id="axNote"></span></div>
+    <div id="axes" data-st="finish all"></div>
+    <div class="sub" data-st="finish all">채울 것 3개 <span class="hint">해결 단계는 STEP 5 과정표에서 고릅니다</span></div>
+    <div class="grid3" id="fillGrid" data-st="finish all"></div>
   </section>
 
-  <section class="sec" id="secG">
+  <section class="sec" id="secG" data-st="prep all">
     <header><span class="ch">컨설팅</span><span class="num">STEP 5</span><h2>과정표 짜기</h2><span class="pg">11 과정표 · 12 단계별 설명</span><span class="hint">과정 줄 위를 끌어서 개월을 칠하고, 칠한 단계를 눌러 내용을 쓰세요</span></header>
     <div class="row" style="align-items:center;margin-bottom:10px">
       <b style="font-size:14px">총 기간</b>
@@ -285,7 +340,7 @@ body.deck .wrap{display:none}
     <div class="row" style="margin-top:12px;align-items:center"><select id="tplSel" aria-label="내 템플릿 불러오기" style="width:auto;max-width:240px;min-height:36px;font-size:14px"><option value="">내 템플릿 불러오기…</option></select><button class="btn sm" type="button" id="tplSave">과정표를 템플릿으로 저장</button><span class="note">불러오면 ‘필요한 이유’는 비워집니다</span></div>
   </section>
 
-  <section class="sec">
+  <section class="sec" data-st="prep all">
     <header><span class="ch">시간표 체크</span><span class="num">STEP 6</span><h2>일주일 시간표</h2><span class="pg">13 시간표 체크</span><span class="hint">학교·직장·수업·과제 블록을 넣으면 주간 시간이 자동 계산됩니다</span></header>
     <div id="ttGrid" style="display:flex;flex-direction:column;gap:8px"></div>
     <button class="btn sm" type="button" id="ttAdd" style="margin-top:8px">+ 블록 추가</button>
@@ -294,7 +349,7 @@ body.deck .wrap{display:none}
     <label style="margin-top:12px" id="ttNoteLab">바쁜 시기 조정 (시간표 오른쪽 하단)<input data-k="tt.note" placeholder="야근·마감 주간에는 평일 수업을 녹화 강의로 대체하고, 주말 과제로 진도를 맞춥니다."></label>
   </section>
 
-  <section class="sec">
+  <section class="sec" data-st="finish all">
     <header><span class="ch">메이드</span><span class="num">STEP 7</span><h2>공부 방식 · 결과물</h2><span class="pg">14 이렇게 공부합니다 · 15 이렇게 나옵니다</span></header>
     <div class="box" style="margin-bottom:10px"><div class="t">14장은 자동으로 만들어집니다</div><div class="note">매주 순환(수업 → 실습 → 과제 → 피드백)은 고정 · 체크포인트는 STEP 5 과정표의 단계가 끝나는 달에서 자동으로 뽑힙니다</div></div>
     <div class="box"><div class="q">이 학생은 공부를 어떻게 챙길까요? (한 줄)</div><div class="qs">→ 14 이렇게 공부합니다 맨 아래 · 문장 틀을 누르고 ___만 바꾸세요</div><div class="chips" id="studyTpl"></div><input aria-label="공부 방식 한 줄" data-k="study.for" placeholder="매주 ___을 담당 강사에게 피드백받고, ___개월 차까지 ___을 완성합니다."><div class="exh" id="exStudy"></div></div>
@@ -304,16 +359,16 @@ body.deck .wrap{display:none}
     <div class="chips" id="goalPreset" style="margin-bottom:8px"></div><div class="grid3" id="goalGrid"></div>
   </section>
 
-  <section class="sec">
+  <section class="sec" data-st="prep finish all">
     <header><span class="ch">부족부분 상담</span><span class="num">STEP 8</span><h2>FAQ · 다음 단계 · 표지 문구</h2><span class="pg">16 FAQ · 17 다음 단계 · 01 표지</span></header>
     <div class="sub" style="margin-top:0">남은 걱정 FAQ 3개 <span class="hint">질문 목록에서 고르고 답을 이 학생에 맞게 고치세요</span></div>
     <div id="faqGrid" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="sub">다음 단계 4개</div>
-    <div class="grid2"><label>다음 단계 페이지 제목<input data-k="nextTitle" placeholder="퇴근 후 첫 수업까지, 이렇게 준비해요"></label><label>멘토가 함께 챙기는 시점<input data-k="until" placeholder="첫 출근"></label></div>
-    <div class="grid2" id="nextGrid" style="margin-top:10px"></div>
-    <div class="sub">마지막으로 표지 헤드카피</div>
-    <div class="box" style="margin-bottom:12px"><div class="t">공식: 지금의 모습 하나 → 짧게 끊고 → 도착점(직업·숫자)</div><div class="note">예) 퇴근 후 두 시간이, / [3D 모델러]의 / 첫 경력이 되도록 · 7개월 실무 위에, / 다시 [원화가]로</div></div>
-    <div class="grid2">
+    <div class="sub" data-st="finish all">다음 단계 4개</div>
+    <div class="grid2" data-st="finish all"><label>다음 단계 페이지 제목<input data-k="nextTitle" placeholder="퇴근 후 첫 수업까지, 이렇게 준비해요"></label><label>멘토가 함께 챙기는 시점<input data-k="until" placeholder="첫 출근"></label></div>
+    <div class="grid2" id="nextGrid" data-st="finish all" style="margin-top:10px"></div>
+    <div class="sub" data-st="finish all">마지막으로 표지 헤드카피</div>
+    <div class="box" data-st="finish all" style="margin-bottom:12px"><div class="t">공식: 지금의 모습 하나 → 짧게 끊고 → 도착점(직업·숫자)</div><div class="note">예) 퇴근 후 두 시간이, / [3D 모델러]의 / 첫 경력이 되도록 · 7개월 실무 위에, / 다시 [원화가]로</div></div>
+    <div class="grid2" data-st="finish all">
       <label>헤드카피 (줄바꿈 = 표지 줄바꿈, 강조는 [대괄호])<textarea data-k="copy" rows="3" placeholder="퇴근 후 두 시간이,&#10;[3D 모델러]의&#10;첫 경력이 되도록"></textarea></label>
       <label>서브카피<textarea data-k="sub" rows="3" placeholder="준호님의 캐릭터가 게임 엔진 안에서 움직이는 날까지 — 12개월"></textarea></label>
     </div>
@@ -351,17 +406,23 @@ body.deck .wrap{display:none}
 <div class="row" style="justify-content:space-between;align-items:center"><b style="font-size:18px">장 추가</b><button class="btn" type="button" id="addClose">닫기</button></div>
 <div class="note">지금 고른 장 바로 뒤에 들어갑니다.</div>
 <div id="addBody" style="display:flex;flex-direction:column;gap:4px"></div></div></div>
+
+<div class="busy" id="newBox" role="dialog" aria-modal="true" aria-label="새 학생"><div class="busybox" style="width:min(540px,94vw);align-items:stretch;gap:12px">
+<b style="font-size:18px">새 학생 — 컨텍 후 바로 만들기</b>
+<div class="grid2"><label>학생 이름<input id="nName" placeholder="이준호"></label><label>부르는 이름 (선택)<input id="nCall" placeholder="준호"></label></div>
+<div class="row"><div class="seg2" role="group" aria-label="학과"><button type="button" data-nm="game">게임</button><button type="button" data-nm="webtoon">웹툰</button><button type="button" data-nm="novel">웹소설</button></div><div class="seg2" role="group" aria-label="유형"><button type="button" data-nt="job">취업</button><button type="button" data-nt="ipsi">진학</button></div></div>
+<div class="grid2"><label>컨텍일<input type="date" id="nContact"></label><label>상담 예정일 (모르면 비움)<input type="date" id="nConsult"></label></div>
+<div class="row" style="justify-content:flex-end"><button class="btn" type="button" id="nCancel">취소</button><button class="btn pri" type="button" id="nGo">만들고 준비 시작</button></div></div></div>
+<div id="pres" hidden role="dialog" aria-label="상담 화면"><div class="pbar"><b id="presTitle">상담 화면</b><span id="presCount" class="note"></span><span class="sp"></span><button class="btn sm" type="button" id="presPrev" aria-label="이전 장">◀</button><button class="btn sm" type="button" id="presNext" aria-label="다음 장">▶</button><button class="btn sm" type="button" id="presNoteBtn">메모 숨기기 (N)</button><button class="btn sm" type="button" id="presPop">학생 화면 따로 띄우기</button><button class="btn sm" type="button" id="presFull">전체 화면</button><button class="btn sm pri" type="button" id="presEnd">상담 마치기 → 마무리</button><button class="btn sm" type="button" id="presClose">닫기</button></div>
+<div class="pbody"><div id="presStage" tabindex="0" aria-label="슬라이드 (누르면 다음 장)"></div><aside id="presNotes" aria-label="멘토 메모"></aside></div></div>
+<div id="presentOnly"></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="출력 미리보기"><div class="ovbar"><b id="ovTitle">출력 미리보기</b><button class="btn" id="bClose" type="button">닫기</button></div><div class="pv" id="pv"></div></div>
 <div class="toast" id="toast"></div>
 <div class="busy" id="busy" role="status" aria-live="polite"><div class="busybox"><b id="busyT">PDF 만드는 중</b><div class="bar" style="width:220px"><i id="busyBar" style="width:0"></i></div><span class="note" id="busyN"></span></div></div>
 <div class="busy" id="helpBox" role="dialog" aria-modal="true" aria-label="사용법"><div class="busybox" style="max-width:640px;width:100%;align-items:stretch;max-height:90vh;overflow:auto;gap:10px">
 <b style="font-size:19px">상담자료 빌더 사용법</b>
 <div class="note" style="font-size:14px;line-height:1.65">
-<b style="color:var(--ink)">1. 학과 · 유형 고르기</b> — STEP 1에서 게임/웹툰/웹소설, 진학/취업을 고릅니다. 조합마다 작성 내용이 따로 저장됩니다.<br>
-<b style="color:var(--ink)">2. 상담하면서 채우기</b> — STEP 순서대로 학생 정보, 상담 정리, 강점, 능력치를 입력합니다. 회색 글씨는 예시이니 그대로 쓰지 마세요.<br>
-<b style="color:var(--ink)">3. 과정표는 직접 설계</b> — 과정을 고르고 칸을 끌어 단계를 만듭니다. 단계마다 이름 · 능력치 · 이유를 꼭 씁니다. (준비 20~30분 권장)<br>
-<b style="color:var(--ink)">4. ② 슬라이드 편집</b> — 넣을 장만 켜고, 끌어서 순서를 바꾸고, 글자를 눌러 고칩니다. <b>+ 장 추가</b>로 새 장(5종)이나 캔바 이미지 장을 넣을 수 있고, 자주 쓰는 구성은 저장해 두세요.<br>
-<b style="color:var(--ink)">5. 내보내기</b> — 켜 둔 장만 순서대로 나갑니다. <b>출력(인쇄용)</b> 흰 배경 PDF로 인쇄 · <b>PDF 파일</b> 화면용 어두운 디자인 · <b>링크</b> 학생에게 보낼 주소 (로그인 없이 열림 · 서버에 저장 안 됨)
+<b style="color:var(--ink)">1. 학생 목록</b> — 컨텍한 학생을 <b>+ 새 학생</b>으로 추가합니다. 상담일이 가까운 순서로 보이고, 컨텍 후 오래된 학생은 “달라진 점 확인”이 표시됩니다.<br><b style="color:var(--ink)">2. ① 준비</b> — 인트라넷 컨텍 내용을 보고 컨텍 메모, 상담 정리 초안, 과정표 초안, 예상 걱정, <b>상담에서 꼭 확인할 것</b>을 직접 정리합니다. 강점·능력치는 비워 두세요.<br><b style="color:var(--ink)">3. ② 상담</b> — 상담용 장만 화면에 띄웁니다. 오른쪽 메모는 멘토만 봅니다(N 키로 숨김). 모니터를 연결하면 <b>학생 화면 따로 띄우기</b>. 강점·능력치는 학생과 함께 메모 칸에 바로 적습니다.<br><b style="color:var(--ink)">4. ③ 마무리</b> — 남은 칸만 채우고 PDF·링크로 보냅니다.<br><b style="color:var(--ink)">5. 슬라이드 편집</b> — 장마다 <b>발송용</b>·<b>상담 화면</b>에 넣을지 정하고, 순서·글자·새 장을 다룹니다.
 </div>
 <div style="font-size:13.5px;line-height:1.6;border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:block"><b>알아 둘 것</b><br>· 작성 내용은 <b>지금 쓰는 컴퓨터의 이 브라우저</b>에만 자동 저장됩니다. 다른 컴퓨터나 폰에서는 이어지지 않습니다.<br>· 처음 써 보면 <b>예시 채우기</b>로 완성본을 먼저 보고, <b>비우기</b>(두 번 누름)로 지운 뒤 시작하세요.<br>· 칸마다 <b>회색 “예시”</b>가 있습니다. 막히면 예시를 보고 학생 말로 바꿔 쓰세요.<br>· 사진은 선택입니다. STEP 1 표지, STEP 7 결과물에서 넣을 수 있고, 학생 작품은 동의를 받은 경우에만 넣으세요.<br>· 견적·금액은 이 자료에 넣지 않습니다. 견적서는 따로 출력합니다.<br>· 링크에는 학생 상담 내용이 담깁니다. 학생·보호자에게만 보내 주세요.</div>
 <div class="row"><button class="btn pri" id="helpClose" type="button">시작하기</button></div></div></div>
@@ -420,7 +481,7 @@ const SUMLAB={ipsi:[['goal','GOAL · 목표'],['hist','NOW · 지금까지'],['l
 const CHECKS=[['CHECK 01','전자원서 운영으로 개인정보 보호'],['CHECK 02','수강생 전용 스마트러닝 앱'],['CHECK 03','담당 멘토의 1:1 진로·진학·교육 케어'],['CHECK 04','광주점 취업담당자의 1:1 취업연계 케어'],['CHECK 05','멘토·강사·취업담당자가 진도와 정보를 공유'],['CHECK 06','실시간 출결 체크 — 보호자도 바로 확인'],['CHECK 07','매월 수강생의 교수평가 제도'],['CHECK 08','실무자 세미나·특강·취업교육 상시 진행']];
 const FAQ_BANK={ipsi:[['학교 공부와 병행할 수 있을까요?','평일 저녁과 토요일로 설계했고, 시험 기간 2주는 과제 중심으로 조정합니다.'],['미술 학원을 다닌 적이 없는데 늦지 않았나요?','첫 4개월을 실기 기본기에 집중 배치했습니다.'],['떨어지면 어떻게 되나요?','대학별 기준에 맞춘 작품으로 여러 곳에 지원하고, 결과에 따라 다음 전형까지 담당 멘토가 함께 계획합니다.'],['아이가 잘 다니는지 어떻게 알 수 있나요?','실시간 출결과 입시 성장 리포트로 보호자도 함께 확인합니다.'],['입시박람회는 꼭 가야 하나요?','대학 입학처를 직접 만나 목표 대학을 좁히는 가장 빠른 방법이라 개강 초에 권합니다.']],
  job:[['직장을 다니면서 정말 가능할까요?','평일 저녁 주 3회와 주말 과제로 설계했고, 빠진 수업은 보충 수업으로 채웁니다.'],['나이가 많고 비전공인데 늦지 않았나요?','회사는 나이보다 포트폴리오를 봅니다. 이전 경력은 면접에서 협업·일정 관리 경험으로 씁니다.'],['수료 후 취업까지 정말 이어지나요?','채용설명회·기업 매칭·모의면접까지 취업센터 단계가 정해져 있고, 떨어져도 보완 후 다시 추천합니다.'],['포트폴리오는 몇 개나 필요한가요?','직무별로 완성작 2~3개를 목표로 과정표를 짰습니다.'],['지방에서도 취업이 되나요?','채용설명회·기업 매칭은 SBS아카데미 전체 네트워크로 진행합니다.']]};
-const blank=()=>({img:{},type:'job',major:'game',ib:{note:''},tt:{blocks:[],opts:[{on:true,l:'',t:''},{on:false,l:'',t:''},{on:false,l:'',t:''}],note:''},study:{for:''},info:{name:'',call:'',mentor:'',date:'',start:'',cls:''},sum:{why:''},dept:'gfx',courses:[],cur:[0,0,0,0,0,0],dur:12,segs:[],sel:null,marks:[{m:'',l:''},{m:'',l:''},{m:'',l:''}],weekly:'',strengths:[{t:'',d:''},{t:'',d:''}],tofill:[{t:'',d:'',seg:''},{t:'',d:'',seg:''},{t:'',d:'',seg:''}],outputs:[{p:'PART 1',t:'',d:''},{p:'PART 2',t:'',d:''},{p:'PART 3',t:'',d:''}],goals:['','',''],fx:{center:'',fair:'',cf:[{t:'',d:''},{t:'',d:''},{t:'',d:''}],fairJob:'',care:[],careFor:'',lounge:''},copy:'',sub:'',faq:[{q:'',a:''},{q:'',a:''},{q:'',a:''}],next:[{t:'',d:''},{t:'',d:''},{t:'',d:''},{t:'',d:''}],nextTitle:'',until:''});
+const blank=()=>({id:'',status:'prep',contact:'',consult:'',memo:'',checks:['','',''],checked:[false,false,false],recheck:{},ex:0,img:{},type:'job',major:'game',ib:{note:''},tt:{blocks:[],opts:[{on:true,l:'',t:''},{on:false,l:'',t:''},{on:false,l:'',t:''}],note:''},study:{for:''},info:{name:'',call:'',mentor:'',date:'',start:'',cls:''},sum:{why:''},dept:'gfx',courses:[],cur:[0,0,0,0,0,0],dur:12,segs:[],sel:null,marks:[{m:'',l:''},{m:'',l:''},{m:'',l:''}],weekly:'',strengths:[{t:'',d:''},{t:'',d:''}],tofill:[{t:'',d:'',seg:''},{t:'',d:'',seg:''},{t:'',d:'',seg:''}],outputs:[{p:'PART 1',t:'',d:''},{p:'PART 2',t:'',d:''},{p:'PART 3',t:'',d:''}],goals:['','',''],fx:{center:'',fair:'',cf:[{t:'',d:''},{t:'',d:''},{t:'',d:''}],fairJob:'',care:[],careFor:'',lounge:''},copy:'',sub:'',faq:[{q:'',a:''},{q:'',a:''},{q:'',a:''}],next:[{t:'',d:''},{t:'',d:''},{t:'',d:''},{t:'',d:''}],nextTitle:'',until:''});
 /* ---------- v4 핵심: 이미지 저장소 · 입력값 정리 · 장 구성(덱) 정의 ---------- */
 // 사진은 브라우저 저장 공간(약 5MB) 대신 IndexedDB에 두고, 자료에는 'im_…' 번호만 남깁니다.
 const IMG={};
@@ -456,10 +517,10 @@ function cleanDeck(dk){
   if(!Array.isArray(dk))return null;const seen=new Set(),ids=new Set(),out=[];
   const nid=(p,x)=>{let id=p+(sid(x).replace(/^[bci]_/,'')||uid());while(ids.has(id))id=p+uid();ids.add(id);return id};
   dk.forEach(x=>{if(!x||typeof x!=='object')return;
-    if(x.t==='b'&&BKEYS.includes(x.k)&&!seen.has(x.k)){seen.add(x.k);ids.add('b_'+x.k);out.push({t:'b',k:x.k,id:'b_'+x.k,on:x.on!==false})}
+    if(x.t==='b'&&BKEYS.includes(x.k)&&!seen.has(x.k)){seen.add(x.k);ids.add('b_'+x.k);out.push({t:'b',k:x.k,id:'b_'+x.k,on:x.on!==false,c:x.c==null?null:!!x.c})}
     else if(x.t==='c'&&CL[x.layout]){const d={};if(x.d&&typeof x.d==='object')for(const [k,v] of Object.entries(x.d)){if(!(k in CL[x.layout].d))continue;d[k]=/^img\d$/.test(k)?(typeof v==='string'&&IMGID.test(v)?v:''):String(v??'').slice(0,2000)}
-      out.push({t:'c',id:nid('c_',x.id),layout:x.layout,acc:ACC.includes(x.acc)?x.acc:'am',v:x.v?1:0,on:x.on!==false,d})}
-    else if(x.t==='i')out.push({t:'i',id:nid('i_',x.id),img:typeof x.img==='string'&&IMGID.test(x.img)?x.img:'',fit:x.fit==='cover'?'cover':'contain',on:x.on!==false})});
+      out.push({t:'c',id:nid('c_',x.id),layout:x.layout,acc:ACC.includes(x.acc)?x.acc:'am',v:x.v?1:0,on:x.on!==false,c:x.c==null?null:!!x.c,d})}
+    else if(x.t==='i')out.push({t:'i',id:nid('i_',x.id),img:typeof x.img==='string'&&IMGID.test(x.img)?x.img:'',fit:x.fit==='cover'?'cover':'contain',on:x.on!==false,c:x.c==null?null:!!x.c})});
   return out}
 function cleanOv(ov){const o={};if(ov&&typeof ov==='object')for(const [id,m] of Object.entries(ov)){if(!/^[bci]_[\w-]{1,48}$/.test(id)||!m||typeof m!=='object')continue;o[id]={};for(const [k,v] of Object.entries(m))o[id][String(k).slice(0,600)]=String(v??'').slice(0,1500)}return o}
 // 저장소·링크에서 들어온 자료를 정리합니다: 숫자 칸은 숫자로, 번호(id)는 안전한 글자만 남깁니다.
@@ -480,6 +541,9 @@ function clean(o){
   x.fx=Object.assign(blank().fx,x.fx&&typeof x.fx==='object'?x.fx:{});x.fx.cf=arr(x.fx.cf,b.fx.cf);x.fx.care=arr(x.fx.care,[]).filter(id=>CHECKS.some(c=>c[0]===id)).slice(0,5);
   ['info','sum','ib','study'].forEach(k=>{if(!x[k]||typeof x[k]!=='object')x[k]=b[k]});
   const im={};if(x.img&&typeof x.img==='object')for(const [k,v] of Object.entries(x.img)){if(/^[\w-]{1,20}$/.test(k)&&typeof v==='string'&&(IMGID.test(v)||DATAURL.test(v)))im[k]=v}x.img=im;
+  x.id=sid(x.id);x.status=['prep','done','sent'].includes(x.status)?x.status:'prep';const dt=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';x.contact=dt(x.contact);x.consult=dt(x.consult);
+  x.memo=String(x.memo??'').slice(0,4000);x.checks=arr(x.checks,[]).slice(0,3).map(v=>String(v??''));while(x.checks.length<3)x.checks.push('');x.checked=arr(x.checked,[]).slice(0,3).map(Boolean);while(x.checked.length<3)x.checked.push(false);
+  const rc={};if(x.recheck&&typeof x.recheck==='object')['goal','life','time'].forEach(k=>{if(x.recheck[k])rc[k]=true});x.recheck=rc;x.ex=x.ex?1:0;
   x.deck=cleanDeck(x.deck);x.ov=cleanOv(x.ov);
   return x}
 
@@ -488,7 +552,7 @@ const skey=(m,t)=>m==='game'?KEYB+'-'+t:KEYB+'-'+m+'-'+t;
 const fresh=(t,m)=>Object.assign(blank(),{type:t,major:m,dept:t==='ipsi'?MAJ[m].di:MAJ[m].dj});
 const loadType=(t,m='game')=>{try{const r=localStorage.getItem(skey(m,t));if(r){const o=clean(Object.assign(JSON.parse(r),{type:t,major:m}));return o}}catch(e){}return null};
 try{const last=localStorage.getItem(KEYB+'-last')||'job';let lm=localStorage.getItem(KEYB+'-lastm')||'game';if(!MAJ[lm])lm='game';S=loadType(last,lm)||fresh(last,lm)}catch(e){}
-let VIEW=false;const save=()=>{if(VIEW)return;try{localStorage.setItem(skey(S.major||'game',S.type),JSON.stringify(S));localStorage.setItem(KEYB+'-last',S.type);localStorage.setItem(KEYB+'-lastm',S.major||'game')}catch(e){if(!window.__qw){window.__qw=1;toast('브라우저 저장 공간이 가득 찼습니다 · 사진을 몇 장 빼 주세요');setTimeout(()=>window.__qw=0,8000)}}};
+let VIEW=false;const save=()=>{if(VIEW||!S||!S.id)return;try{putStu(S);localStorage.setItem(KEYB+'-cur',S.id);if(S.info.mentor)localStorage.setItem(KEYB+'-mentor',S.info.mentor)}catch(e){if(!window.__qw){window.__qw=1;toast('브라우저 저장 공간이 가득 찼습니다 · 사진을 몇 장 빼 주세요');setTimeout(()=>window.__qw=0,8000)}}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1900)};
@@ -643,8 +707,8 @@ function renderSide(){
   $('map').innerHTML=P.map((p,i)=>`<li class="${p[1]?'ok':'no'}" data-mid="${p[3]}" title="눌러서 이 장 편집"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${p[0]}${p[4]?'<span class="tagf">고정값</span>':''}</span><span class="s">${p[1]?'✓':'!'}</span>${!p[1]&&p[2]?`<span class="d">${esc(p[2])}</span>`:''}</li>`).join('');
   $('pcount').textContent=`${P.length}장`;$('mbar').style.width=(n/P.length*100)+'%';$('mtxt').textContent=`${n} / ${P.length}`;
 }
-function renderAll(){ensureDeck();fillInputs();renderTT();renderGantt();renderSide();renderTpl();renderPresets();save();renderDeck()}
-const soft=()=>{renderSide();save()};
+function renderAll(){ensureDeck();fillInputs();renderTT();renderGantt();renderSide();renderTpl();renderPresets();renderPrep();save();renderDeck();renderStuBar();if(SCR==='finish')renderFinish()}
+const soft=()=>{renderSide();save();if(SCR==='finish')renderFinish()};
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -673,8 +737,8 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.faqpick!==undefined&&t.value!==''){const i=+t.dataset.faqpick,b=FAQ_BANK[S.type][+t.value];S.faq[i]={q:b[0],a:b[1]};renderFaq();soft();return}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.major){const nm=b.dataset.major;if((S.major||'game')===nm)return;save();S=loadType(S.type,nm)||fresh(S.type,nm);CUR=null;renderAll();toast(MAJ[nm].l+' 상담으로 바꿨습니다 · 이전 내용은 그대로 저장돼 있습니다');return}
-  if(b.dataset.type){const nt=b.dataset.type;if(S.type===nt)return;save();S=loadType(nt,S.major||'game')||fresh(nt,S.major||'game');CUR=null;renderAll();toast((nt==='ipsi'?'진학':'취업')+' 상담으로 바꿨습니다 · 이전 내용은 그대로 저장돼 있습니다');return}
+  if(b.dataset.major){const nm=b.dataset.major;if((S.major||'game')===nm)return;S.major=nm;S.dept=S.type==='ipsi'?MAJ[nm].di:MAJ[nm].dj;S.cur=[];CUR=null;renderAll();toast(MAJ[nm].l+'로 바꿨습니다 · 과정과 능력치를 다시 확인하세요');return}
+  if(b.dataset.type){const nt=b.dataset.type;if(S.type===nt)return;const cus=(S.deck||[]).filter(d=>d.t!=='b');S.type=nt;S.dept=nt==='ipsi'?MAJ[S.major||'game'].di:MAJ[S.major||'game'].dj;S.cur=[];S.deck=null;ensureDeck();S.deck.push(...cus);CUR=null;renderAll();toast((nt==='ipsi'?'진학':'취업')+' 상담으로 바꿨습니다 · 장 구성이 기본으로 바뀌었습니다');return}
   if(b.dataset.course){const c=b.dataset.course;if(S.courses.includes(c)){if(S.segs.some(s=>s.course===c)){if(b.dataset.arm!=='1'){b.dataset.arm='1';toast('칠한 단계가 있습니다 · 한 번 더 누르면 함께 지웁니다');setTimeout(()=>delete b.dataset.arm,3000);return}S.segs=S.segs.filter(s=>s.course!==c)}S.courses=S.courses.filter(x=>x!==c)}else S.courses.push(c);renderDept();renderGantt();soft();return}
   if(b.dataset.ax!==undefined){S.cur[+b.dataset.ax]=+b.dataset.v;renderAxes();soft();return}
   if(b.dataset.seg){S.sel=S.sel===b.dataset.seg?null:b.dataset.seg;renderGantt();return}
@@ -718,7 +782,7 @@ const loadT=()=>{try{return JSON.parse(localStorage.getItem(TKEY)||'{}')}catch(e
 function renderTpl(){$('tplSel').innerHTML='<option value="">내 템플릿 불러오기…</option>'+Object.keys(loadT()).map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}
 $('tplSave').onclick=()=>{if(!S.segs.length){toast('저장할 과정표가 없습니다');return}const name=`${MD().l} ${S.type==='ipsi'?'진학':'취업'} ${S.dur}개월 · ${S.courses.slice(0,2).join('+')}`;const t=loadT();t[name]={type:S.type,major:S.major||'game',dept:S.dept,courses:S.courses,dur:S.dur,segs:S.segs.map(s=>({...s,reason:''}))};try{localStorage.setItem(TKEY,JSON.stringify(t));renderTpl();toast(`‘${name}’ 저장`)}catch(e){toast('저장이 막혀 있습니다')}};
 $('tplSel').onchange=e=>{const t=loadT()[e.target.value];if(!t)return;Object.assign(S,{type:t.type,major:t.major||'game',dept:t.dept,courses:t.courses.slice(),dur:t.dur,segs:t.segs.map((s,i)=>({...s,id:'s'+Date.now()+i})),sel:null});renderAll();toast('불러왔습니다 · 이유는 새로 쓰세요')};
-$('bClear').onclick=()=>{if(!arm('clear','한 번 더 누르면 모두 비웁니다'))return;S=fresh(S.type,S.major||'game');renderAll()};
+$('bClear').onclick=()=>{if(!arm('clear','한 번 더 누르면 이 학생의 내용을 모두 비웁니다 (이름·컨텍 정리는 유지)'))return;const nm=S.info.name,cl=S.info.call,mt=S.info.mentor;keepMeta(()=>{S=fresh(S.type,S.major||'game')});S.info.name=nm;S.info.call=cl;S.info.mentor=mt;CUR=null;renderAll()};
 $('bJson').onclick=async()=>{const o={...S};delete o.sel;try{await navigator.clipboard.writeText(JSON.stringify(o,null,1));toast('JSON을 복사했습니다')}catch(_){toast('복사가 막혀 있습니다')}};
 
 /* ---------- 예시 ---------- */
@@ -800,7 +864,7 @@ function exB(){S=blank();Object.assign(S,{type:'job',dept:'gfx',dur:12,weekly:'�
  copy:'퇴근 후 두 시간이,\n[3D 모델러]의\n첫 경력이 되도록',sub:'준호님의 캐릭터가 게임 엔진 안에서 움직이는 날까지 — 12개월',
  faq:[0,1,2].map(i=>({q:FAQ_BANK.job[i][0],a:FAQ_BANK.job[i][1]})),next:[{t:'목표 회사 3곳 정하기',d:'서브컬처 게임사 중심으로'},{t:'12월 저녁반 자리 확보',d:'정원 10~15명'},{t:'개강 전 사전 과제',d:'블렌더 작업물 정리해 오기'},{t:'퇴사 시점 결정 보류',d:'9개월 차 진도 보고 함께 판단'}],nextTitle:'퇴근 후 첫 수업까지, 이렇게 준비해요',until:'첫 출근'});
  S.ib={note:'상담에서 준호님이 가장 오래 이야기한 건 혼자 만든 블렌더 캐릭터였습니다. 이 꾸준함이 1년을 버티는 힘이 됩니다.'};S.study={for:'체크포인트마다 결과물을 멘토와 점검하고, 야근으로 빠진 진도는 보충 수업으로 채웁니다.'};S.tt={blocks:[{days:[0,1,2,3,4],s:9,e:18,kind:'work',label:'회사'},{days:[0,2,4],s:19,e:22,kind:'class',label:'3D 수업'},{days:[5],s:10,e:14,kind:'hw',label:'주말 과제'},{days:[6],s:14,e:16,kind:'hw',label:'복습'}],opts:[{on:true,l:'평일 저녁반',t:'월·수·금 19:00–22:00'},{on:false,l:'주말반',t:'토 10:00–17:00'},{on:true,l:'온라인 보충',t:'놓친 수업 녹화 강의'}],note:'야근·마감 주간에는 놓친 수업을 보충 수업으로 채우고, 주말 과제로 진도를 맞춥니다.'};S.tofill=[{t:'미술 기본기',d:'형태를 보는 눈이 아직 부족합니다',seg:S.segs[0].id},{t:'캐릭터 제작 전 과정',d:'텍스처·스컬핑·리토폴로지 경험이 없습니다',seg:S.segs[3].id},{t:'협업 경험',d:'게임 개발 팀 작업을 해 본 적이 없습니다',seg:S.segs[4].id}]}
-$('exB').onclick=()=>{const m=S.major||'game',t=S.type;save();runEx(m,t);toast(`${MAJ[m].l} ${t==='ipsi'?'진학':'취업'} 예시를 채웠습니다`);renderAll()};
+$('exB').onclick=()=>{const m=S.major||'game',t=S.type;if(!S.id){toast('학생을 먼저 고르세요');return}keepMeta(()=>runEx(m,t));toast(`${MAJ[m].l} ${t==='ipsi'?'진학':'취업'} 예시를 채웠습니다`);renderAll()};
 
 /* ---------- 출력 렌더러 (v3 디자인) ---------- */
 function slides(){
@@ -826,7 +890,7 @@ function slides(){
   // IB
   cur=0;
   K='sum';P.push(H('상담 정리',`${c}님의 상황, 이렇게 정리했어요`)+`<div class="g2b grow">${SUMLAB[t].map(([k,l])=>`<div class="card hud" style="display:flex;flex-direction:column;justify-content:center;padding:24px 28px"><div class="en am small">${l}</div><div style="font-size:26px;font-weight:700;margin:8px 0">${esc(S.sum[k+'_t'])}</div><div class="mu" style="font-size:16.5px">${esc(S.sum[k+'_d'])}</div></div>`).join('')}</div><div class="bar2"><span class="en am small">WHY · 배우려는 이유</span><span>${esc(S.sum.why)}</span></div>`+FT);
-  K='str';P.push(H(`${c}님의 강점`,'이미 가지고 있는 것부터 이야기할게요')+`<div class="grow" style="display:flex;gap:18px">${S.strengths.map((s,i)=>`<div class="card hud" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:30px"><div class="en cy small">STRENGTH 0${i+1}</div><b style="font-size:30px">${esc(s.t)}</b><div class="mu" style="font-size:18px">${esc(s.d)}</div></div>`).join('')}</div>${S.ib.note?`<div class="bar2"><span class="en am small">MENTOR NOTE</span><span>${esc(S.ib.note)}</span></div>`:''}`+FT);
+  K='str';P.push(H(`${c}님의 강점`,'이미 가지고 있는 것부터 이야기할게요')+`<div class="grow" style="display:flex;gap:18px">${S.strengths.map((s,i)=>`<div class="card hud" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:30px"><div class="en cy small">STRENGTH 0${i+1}</div><b style="font-size:30px">${s.t?esc(s.t):'<span style="color:#5E6676">오늘 상담에서 함께 찾아요</span>'}</b><div class="mu" style="font-size:18px">${esc(s.d)}</div></div>`).join('')}</div>${S.ib.note?`<div class="bar2"><span class="en am small">MENTOR NOTE</span><span>${esc(S.ib.note)}</span></div>`:''}`+FT);
   // 학원소개
   cur=1;
   if(IP){
@@ -843,7 +907,7 @@ function slides(){
   K='lounge';if(W)P.push(SPEC());else P.push(H('SBS라운지','게임을 배우는 곳을 넘어, <span class="cy">게임으로 무대에 서는 곳</span>',fx)+`<div class="grow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">${pc('lg_s1','STAGE 01 · TEENAGER GAMEJAM','청소년 게임잼','비전공자도 팀을 꾸려 처음부터 끝까지 개발 · 실무자 멘토링')}${pc('lg_s2','STAGE 02 · GAMEJAM','게임잼','48시간 안에 팀 단위로 게임 한 편 · 우수팀 지스타 진출')}${pc('lg_s3','STAGE 03 · G-STAR 2026','지스타 — PLAY TO LEVELUP!','부산 BEXCO 부스 · 수강생이 출시한 게임 현장 시연')}</div><div class="stats4">${[['4년','지스타 연속 출전'],['5회','게임잼 누적 개최'],['18종','게임잼 개발 게임'],['48H','한 편이 완성되는 시간']].map(([v,k])=>`<div style="padding:10px"><div class="numx">${v}</div><div class="mu small">${k}</div></div>`).join('')}</div>${FOR(S.fx.lounge)}`+FT);
   // 컨설팅
   cur=2;
-  K='ability';P.push(H('능력치',IP?`입시 성장 리포트 5개 항목, 지금 ${c}님의 위치`:`${esc(a.name.replace('학과','').replace(' (정규 과정)',''))}에 필요한 6가지, 지금 ${c}님의 위치`)+`<div class="grow" style="display:flex;gap:28px"><div class="card hud" style="width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">${radarSVG(a.axes,S.cur,a.target,proj,true,520)}<div class="leg2"><span><i style="background:rgba(79,209,232,.5)"></i>지금</span><span><i style="border:2px dashed #6FDB98"></i>과정 후</span><span><i style="border:2px solid #F2A33A"></i>${IP?'합격 기준':'직군 목표'}</span></div></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><div class="srow" style="background:none;border:0;flex:0;color:#7D8696;font-size:12px"><span class="en">ABILITY</span><span class="en">NOW</span><span></span><span class="en">GOAL</span></div>${a.axes.map((x,i)=>`<div class="srow"><b>${esc(x)}</b><span class="cy">${LV[S.cur[i]]||'-'}</span><span>→</span><span class="am">${LV[a.target[i]]}</span></div>`).join('')}</div></div><div class="note">${IP?'항목은 SBS아카데미 입시센터의 “입시 성장 리포트” 기준과 같습니다 · ':''}현재 위치는 상담 때 작업물을 보고 멘토가 판단한 단계입니다</div>`+FT);
+  K='ability';P.push(H('능력치',IP?`입시 성장 리포트 5개 항목, 지금 ${c}님의 위치`:`${esc(a.name.replace('학과','').replace(' (정규 과정)',''))}에 필요한 6가지, 지금 ${c}님의 위치`)+`<div class="grow" style="display:flex;gap:28px"><div class="card hud" style="width:560px;display:flex;flex-direction:column;align-items:center;justify-content:center">${radarSVG(a.axes,S.cur,a.target,proj,true,520)}<div class="leg2"><span><i style="background:rgba(79,209,232,.5)"></i>지금</span><span><i style="border:2px dashed #6FDB98"></i>과정 후</span><span><i style="border:2px solid #F2A33A"></i>${IP?'합격 기준':'직군 목표'}</span></div></div><div style="flex:1;display:flex;flex-direction:column;gap:10px"><div class="srow" style="background:none;border:0;flex:0;color:#7D8696;font-size:12px"><span class="en">ABILITY</span><span class="en">NOW</span><span></span><span class="en">GOAL</span></div>${a.axes.map((x,i)=>`<div class="srow"><b>${esc(x)}</b><span class="cy">${LV[S.cur[i]]||'?'}</span><span>→</span><span class="am">${LV[a.target[i]]}</span></div>`).join('')}</div></div><div class="note">${IP?'항목은 SBS아카데미 입시센터의 “입시 성장 리포트” 기준과 같습니다 · ':''}현재 위치는 상담 때 작업물을 보고 멘토가 판단한 단계입니다</div>`+FT);
   K='fill';P.push(H('채울 것',`${IP?'합격':'취업'}까지 채울 것 3가지, 과정표에서 이렇게 해결합니다`)+`<div class="grow" style="display:flex;flex-direction:column;gap:14px">${S.tofill.map((f,i)=>`<div class="card" style="flex:1;display:grid;grid-template-columns:${segById(f.seg)?'60px 1fr 30px 1fr':'60px 1fr'};gap:18px;align-items:center;padding:20px 26px"><span class="en am" style="font-size:30px">0${i+1}</span><div><b style="font-size:23px">${esc(f.t)}</b><div class="mu" style="font-size:16px">${esc(f.d)}</div></div>${segById(f.seg)?`<span class="am" style="font-size:26px">→</span><div style="color:#F2C27A;font-size:17px">${esc(segLabel(segById(f.seg)))}</div>`:''}</div>`).join('')}</div>`+FT);
   let gt='';const yrs=Math.ceil(S.dur/12);
   const NC=S.dur<12?S.dur:12;for(let y=0;y<yrs;y++){const y0=y*12+1,y1=Math.min(S.dur,y0+11);gt+=`<div class="ycard"><div class="yr" style="grid-template-columns:repeat(${NC},1fr);grid-template-rows:auto repeat(${Math.max(1,S.courses.length)},minmax(0,1fr)) 30px">`+Array.from({length:NC},(_,i)=>`<div class="mh" style="grid-row:1;grid-column:${i+1}">${y0+i<=S.dur?(ym(y0-1+i)||(y0+i)+'개월'):''}</div>`).join('');
@@ -914,7 +978,7 @@ async function makePdf(light){
     const imgs=await shots(light);const {jsPDF}=window.jspdf;let doc;
     if(light){doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});imgs.forEach((im,i)=>{if(i)doc.addPage('a4','landscape');doc.addImage(im,'JPEG',8,26.1,281,158.06)})}
     else{doc=new jsPDF({orientation:'landscape',unit:'px',format:[1280,720],hotfixes:['px_scaling'],compress:true});imgs.forEach((im,i)=>{if(i)doc.addPage([1280,720],'landscape');doc.addImage(im,'JPEG',0,0,1280,720)})}
-    busy(false);await saveFile(fname(light?'인쇄용':'화면용'),doc.output('blob'));
+    busy(false);await saveFile(fname(light?'인쇄용':'화면용'),doc.output('blob'));markSent();
     if(bad.length)toast(`저장했습니다 · 미완성 ${bad.length}장 포함 (${bad.slice(0,3).map(p=>p[0]).join(', ')})`);
   }catch(e){busy(false);toast('PDF를 만들지 못했습니다');console.error(e)}
 }
@@ -924,10 +988,10 @@ async function packS(o){const raw=new TextEncoder().encode(JSON.stringify(o));if
 async function unpackS(x){const k=x[0],u=ub64(x.slice(1));if(k==='z'){if(!window.DecompressionStream)throw new Error('old');return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}return JSON.parse(new TextDecoder().decode(u))}
 async function makeLink(){
   busy(true,'링크 만드는 중','',50);
-  try{const o={...S};delete o.sel;delete o.img;o.deck=(S.deck||[]).map(d=>d.t==='i'?{...d,img:''}:d.t==='c'?{...d,d:Object.fromEntries(Object.entries(d.d).filter(([k])=>!/^img/.test(k)))}:d);const d=await packS(o);busy(false);
+  try{const o={...S};delete o.sel;delete o.img;['memo','checks','checked','recheck','contact','consult','status','id','ex'].forEach(k=>delete o[k]);o.deck=(S.deck||[]).map(d=>d.t==='i'?{...d,img:''}:d.t==='c'?{...d,d:Object.fromEntries(Object.entries(d.d).filter(([k])=>!/^img/.test(k)))}:d);const d=await packS(o);busy(false);
     $('linkUrl').value=ART_URL+'#d='+d;
     $('linkNote').textContent='로그인 없이 바로 열립니다. 자료는 이 주소 안에만 담겨 있고 어디에도 저장되지 않습니다. 학생·보호자에게만 보내 주세요. (주소 길이 '+($('linkUrl').value.length).toLocaleString()+'자)'+((S.deck||[]).some(d=>d.on&&(d.t==='i'||(d.t==='c'&&/photo/.test(d.layout))))||Object.keys(S.img||{}).length?' · 사진과 이미지 장은 링크에서 빠집니다 (PDF에는 들어감).':'');
-    $('linkBox').classList.add('on');$('linkCopy').focus();
+    $('linkBox').classList.add('on');$('linkCopy').focus();markSent();
   }catch(e){busy(false);toast('링크를 만들지 못했습니다')}
 }
 $('linkCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('linkUrl').value);toast('링크를 복사했습니다')}catch(e){$('linkUrl').select();toast('주소를 길게 눌러 복사하세요')}};
@@ -949,13 +1013,14 @@ const BNAME=k=>({cover:'표지',sum:'상담 정리',str:'강점',center:'입시�
 const NAMEK={'표지':'cover','상담 정리':'sum','강점':'str','입시센터':'center','입시박람회':'fair','취업센터':'jobcenter','채용설명회':'jobfair','학생 혜택':'benefit','취업&데뷔작':'benefit','학생 관리':'care','SBS라운지':'lounge','스펙업':'lounge','능력치':'ability','채울 것':'fill','과정표':'gantt','단계별 설명':'phases','시간표 체크':'tt','이렇게 공부합니다':'study','이렇게 나옵니다':'out','FAQ':'faq','다음 단계':'next'};
 const GNAME=()=>[call()+'님 이야기','학원 소개','맞춤 로드맵','시간표','결과물','마무리'];
 const dName=d=>d.t==='b'?BNAME(d.k):d.t==='c'?'새 장 · '+CL[d.layout].n:'이미지 장';
-function ensureDeck(){const al=DEF[S.type];if(!Array.isArray(S.deck)||!S.deck.length){S.deck=al.map(k=>({t:'b',k,id:'b_'+k,on:true}));return}S.deck=S.deck.filter(d=>d.t!=='b'||al.includes(d.k))}
+const CDEF=['cover','sum','str','center','jobcenter','ability','fill','gantt','tt','out','faq','next'];
+function ensureDeck(){const al=DEF[S.type];if(!Array.isArray(S.deck)||!S.deck.length)S.deck=al.map(k=>({t:'b',k,id:'b_'+k,on:true}));else S.deck=S.deck.filter(d=>d.t!=='b'||al.includes(d.k));S.deck.forEach(d=>{if(d.c==null)d.c=d.t!=='b'||CDEF.includes(d.k)})}
 
 // 새 장(정해진 칸 안에서 자유롭게) · 이미지 장
 function customHTML(dk,H,FT){
   const def=CL[dk.layout].d,d=Object.assign({},def,dk.d),A=ACC.includes(dk.acc)?dk.acc:'am',AH=ACCHEX[A];
   const T=(f,st='',tag='div',cls='')=>`<${tag} data-cs="${f}"${cls?` class="${cls}"`:''} style="white-space:pre-line;${st}">${esc(d[f])}</${tag}>`;
-  const ph=(f,st='')=>{const u=imgURL(d[f]);return `<div data-csimg="${f}" style="border-radius:8px;overflow:hidden;background:#131720 ${u?`url(${u}) center/cover no-repeat`:''};${st}">${u||VIEW?'':`<div class="ph" style="height:100%;min-height:0;border:0">사진 자리</div>`}</div>`};
+  const ph=(f,st='')=>{const u=imgURL(d[f]);return `<div data-csimg="${f}" style="border-radius:8px;overflow:hidden;background:#131720 ${u?`url(${u}) center/cover no-repeat`:''};${st}">${u||VIEW||CLEANR?'':`<div class="ph" style="height:100%;min-height:0;border:0">사진 자리</div>`}</div>`};
   const title=`<span data-cs="title">${esc(d.title).replace(/\[(.+?)\]/g,`<span class="${A}">$1</span>`)}</span>`;
   const head=H(`<span data-cs="ey">${esc(d.ey)}</span>`,title);let b='';
   if(dk.layout==='text')b=`<div class="grow card hud" style="display:flex;flex-direction:column;justify-content:center;padding:36px 48px">${T('body','font-size:24px;line-height:1.75;color:#D5DAE3')}</div>`;
@@ -968,10 +1033,10 @@ function customHTML(dk,H,FT){
 function imageHTML(dk){const u=imgURL(dk.img);return `<div class="imgsl" style="margin:-38px -60px -28px;flex:1;position:relative;background:#0B0D12 ${u?`url(${u}) center/${dk.fit==='cover'?'cover':'contain'} no-repeat`:''}">${u?'':`<div class="ph" style="position:absolute;inset:60px">이미지를 넣어 주세요<br>캔바에서 PNG로 내려받은 장을 그대로 넣을 수 있습니다</div>`}</div>`}
 
 // 덱 순서대로 페이지 만들기 (all=true면 꺼진 장도 포함)
-function deckPages(all){
+function deckPages(all,use){
   ensureDeck();const by={};slides().forEach(p=>(by[p.k]=by[p.k]||[]).push(p.h));
   const pages=[];let lastG=0;
-  S.deck.forEach(d=>{const g=d.t==='b'?GRP[d.k]:lastG;if(d.t==='b'&&d.on)lastG=g;if(!d.on&&!all)return;if(VIEW&&d.t==='i'&&!imgURL(d.img))return;(by[d.t==='b'?d.k:d.id]||[]).forEach((h,pi)=>pages.push({d,id:d.id,pi,h,g,on:d.on}))});
+  S.deck.forEach(d=>{const inc=use==='c'?!!d.c:d.on;const g=d.t==='b'?GRP[d.k]:lastG;if(d.t==='b'&&inc)lastG=g;if(!inc&&!all)return;if((VIEW||use==='c')&&d.t==='i'&&!imgURL(d.img))return;(by[d.t==='b'?d.k:d.id]||[]).forEach((h,pi)=>pages.push({d,id:d.id,pi,h,g,on:inc}))});
   const gs=[...new Set(pages.filter(p=>p.on).map(p=>p.g))],names=GNAME();
   pages.forEach(p=>{const list=gs.includes(p.g)?gs:gs.concat(p.g);const bar=`<div class="tabs" style="display:flex;gap:6px;margin-bottom:4px">${list.map(g=>`<span style="padding:3px 10px;border-radius:12px;font-size:11.5px;${g===p.g?'background:#F2A33A;color:#0B0D12;font-weight:700':'color:#5E6676;border:1px solid #262C38'}">${esc(names[g])}</span>`).join('')}</div>`;p.h=p.h.split('@@TABS').join(bar)});
   return pages}
@@ -1015,7 +1080,6 @@ function applyPreset(items){const al=DEF[S.type];S.deck=cleanDeck(items.filter(x
 // 편집 화면 상태
 let MODE='form',CUR=null,CURPI=0,DRAG=null,PAGES=[],USED=new Set();
 const curD=()=>S.deck.find(d=>d.id===CUR);
-function setMode(m){MODE=m==='deck'?'deck':'form';document.body.classList.toggle('deck',MODE==='deck');$('deckView').hidden=MODE!=='deck';document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===MODE));try{localStorage.setItem(KEYB+'-mode',MODE)}catch(e){}closePop();if(MODE==='deck')renderDeck();window.scrollTo(0,0)}
 function renderDeck(){
   if(MODE!=='deck')return;ensureDeck();if(!curD()){CUR=S.deck[0].id;CURPI=0}
   PAGES=deckPages(true);USED=new Set();
@@ -1024,7 +1088,7 @@ function renderDeck(){
   const on=S.deck.filter(d=>d.on).length;
   $('dSum').textContent=`켜진 장 ${on}개 · 출력 ${PAGES.filter(p=>p.on).length}쪽 · 끌어서 순서를 바꿉니다`;
   $('dItems').innerHTML=S.deck.map((d,i)=>{const pi=firstOf[d.id];const n=countOf[d.id]||0;
-    return `<li class="di${d.id===CUR?' cur':''}${d.on?'':' off'}" draggable="true" data-did="${d.id}" aria-current="${d.id===CUR}"><span class="hd2" aria-hidden="true">⋮⋮</span><div class="th">${pi!=null?`<section class="slide" data-tpi="${pi}">${PAGES[pi].h}</section>`:'<div class="thx">이번 자료에는<br>해당 없음</div>'}</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="nm">${String(i+1).padStart(2,'0')} ${esc(dName(d))}${d.t==='b'&&FIXED.has(d.k)?' <span class="tagf">고정값</span>':''}</span><span class="st" data-st="${d.id}">${d.on?'':'꺼짐 · 출력 안 됨'}${n>1?` · ${n}쪽`:''}</span></div></li>`}).join('');
+    return `<li class="di${d.id===CUR?' cur':''}${d.on?'':' off'}" draggable="true" data-did="${d.id}" aria-current="${d.id===CUR}"><span class="hd2" aria-hidden="true">⋮⋮</span><div class="th">${pi!=null?`<section class="slide" data-tpi="${pi}">${PAGES[pi].h}</section>`:'<div class="thx">이번 자료에는<br>해당 없음</div>'}</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="nm">${String(i+1).padStart(2,'0')} ${esc(dName(d))}${d.t==='b'&&FIXED.has(d.k)?' <span class="tagf">고정값</span>':''}${d.c?' <span class="tagf tagc">상담</span>':''}</span><span class="st" data-st="${d.id}">${d.on?'':'발송용 아님'}${n>1?` · ${n}쪽`:''}</span></div></li>`}).join('');
   // 썸네일에 수정 반영 + 점검
   const warn={};document.querySelectorAll('#dItems section[data-tpi]').forEach(sec=>{const p=PAGES[+sec.dataset.tpi];applyOv(sec,p,USED)});
   document.querySelectorAll('#dItems section[data-tpi]').forEach(sec=>{const p=PAGES[+sec.dataset.tpi];if(!p.on)return;const w=checkSec(sec);if(w.length)warn[p.id]=(warn[p.id]||[]).concat(w)});
@@ -1035,7 +1099,7 @@ function renderCanvas(ws){
   const d=curD();const mine=PAGES.filter(p=>p.id===CUR);if(CURPI>=mine.length)CURPI=0;const p=mine[CURPI];
   const ovN=Object.keys((S.ov||{})[CUR]||{}).length;
   const i=S.deck.indexOf(d);
-  let t=`<span class="nm">${String(i+1).padStart(2,'0')} ${esc(dName(d))}</span><button class="btn sm" type="button" data-da="toggle">${d.on?'이 장 빼기':'이 장 다시 넣기'}</button><button class="btn sm" type="button" data-da="up" ${i?'':'disabled'} aria-label="앞으로">↑</button><button class="btn sm" type="button" data-da="down" ${i<S.deck.length-1?'':'disabled'} aria-label="뒤로">↓</button>`;
+  let t=`<span class="nm">${String(i+1).padStart(2,'0')} ${esc(dName(d))}</span><button class="btn sm" type="button" data-da="toggle">${d.on?'발송용에서 빼기':'발송용에 넣기'}</button><button class="btn sm" type="button" data-da="con">${d.c?'상담 화면에서 빼기':'상담 화면에 넣기'}</button><button class="btn sm" type="button" data-da="up" ${i?'':'disabled'} aria-label="앞으로">↑</button><button class="btn sm" type="button" data-da="down" ${i<S.deck.length-1?'':'disabled'} aria-label="뒤로">↓</button>`;
   if(mine.length>1)t+=`<span class="note">${CURPI+1} / ${mine.length}쪽</span><button class="btn sm" type="button" data-da="pg:-1" ${CURPI?'':'disabled'}>◀</button><button class="btn sm" type="button" data-da="pg:1" ${CURPI<mine.length-1?'':'disabled'}>▶</button>`;
   if(d.t==='c'){t+=`<span class="note" style="margin-left:6px">강조색</span>${ACC.map(a=>`<button type="button" class="chip sm" data-da="acc:${a}" aria-pressed="${d.acc===a}"><i class="dot" style="background:${ACCHEX[a]}"></i>${({am:'주황',cy:'청록',gr:'초록'})[a]}</button>`).join('')}`;if(d.layout==='photo')t+=`<button class="btn sm" type="button" data-da="flip">사진 ${d.v?'왼쪽으로':'오른쪽으로'}</button>`}
   if(d.t==='i')t+=`<label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">${d.img?'이미지 바꾸기':'이미지 넣기'}<input type="file" accept="image/*" data-dimg="slide" hidden></label><button class="btn sm" type="button" data-da="fit">${d.fit==='cover'?'전체 보이게':'화면 꽉 채우기'}</button>`;
@@ -1044,7 +1108,7 @@ function renderCanvas(ws){
   $('dTool').innerHTML=t;
   if(p){const sc=mountPages($('cv'),[p],false);fitCv();if(d.on)checkSec(sc[0]).forEach(w=>{if(!ws.includes(w))ws.push(w)})}else $('cv').innerHTML=`<div class="thx" style="height:100%;font-size:16px">${d.k==='fair'?'입시박람회 행사가 끝나 자동으로 빠졌습니다.':'이 장은 지금 학과·유형에서는 나오지 않습니다.'}</div>`;
   const orphan=Object.keys((S.ov||{})[CUR]||{}).filter(k=>!USED.has(CUR+'\n'+k)).length;
-  const msgs=[];if(!d.on)msgs.push('이 장은 꺼져 있어 출력·링크에 나오지 않습니다.');ws.forEach(w=>msgs.push(w==='글이 넘칩니다'?'글이 넘칩니다 — 글을 줄이거나 ① 내용 입력에서 문장을 짧게 고쳐 주세요.':w+' — 과장 광고로 보일 수 있어 다른 표현을 권합니다.'));
+  const msgs=[];if(!d.on)msgs.push('이 장은 발송용(PDF·링크)에 나오지 않습니다.'+(d.c?' 상담 화면에는 나옵니다.':''));ws.forEach(w=>msgs.push(w==='글이 넘칩니다'?'글이 넘칩니다 — 글을 줄이거나 ① 내용 입력에서 문장을 짧게 고쳐 주세요.':w+' — 과장 광고로 보일 수 있어 다른 표현을 권합니다.'));
   if(orphan)msgs.push(`원본 내용이 바뀌어 적용되지 않는 글자 수정이 ${orphan}개 있습니다. <button class="btn sm" type="button" data-da="prune">정리</button>`);
   $('dWarn').innerHTML=msgs.map(m=>`<div class="wbox">${m}</div>`).join('');
 }
@@ -1088,7 +1152,7 @@ $('dItems').addEventListener('dragend',()=>{DRAG=null;document.querySelectorAll(
 
 // 도구 막대
 $('deckView').addEventListener('click',e=>{const b=e.target.closest('[data-da]');if(!b)return;const d=curD();if(!d)return;const a=b.dataset.da,i=S.deck.indexOf(d);
-  if(a==='toggle')d.on=!d.on;
+  if(a==='toggle')d.on=!d.on;else if(a==='con')d.c=!d.c;
   else if(a==='up'&&i>0){S.deck.splice(i,1);S.deck.splice(i-1,0,d)}
   else if(a==='down'&&i<S.deck.length-1){S.deck.splice(i,1);S.deck.splice(i+1,0,d)}
   else if(a.startsWith('pg:')){CURPI+=+a.slice(3);renderCanvas([]);return}
@@ -1125,15 +1189,133 @@ $('presetDel').onclick=()=>{const v=$('presetSel').value;if(!v.startsWith('u:'))
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 $('map').addEventListener('click',e=>{const li=e.target.closest('[data-mid]');if(!li)return;CUR=li.dataset.mid;CURPI=0;setMode('deck')});
 
-const vm=(location.hash||'').match(/^#d=([zp][A-Za-z0-9_-]+)$/);
+/* ---------- 2-A 학생 목록 · 준비/상담/마무리 흐름 ---------- */
+const SKEY='sbs-cb-students',SPRE='sbs-cb-s-';
+const STAT={prep:'준비 중',done:'상담 완료',sent:'발송 완료'};
+const META=['id','status','contact','consult','memo','checks','checked','recheck','ex'];
+const loadIdx=()=>{try{const a=JSON.parse(localStorage.getItem(SKEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^[\w-]{4,40}$/.test(x.id)):[]}catch(e){return []}};
+const saveIdx=a=>{try{localStorage.setItem(SKEY,JSON.stringify(a))}catch(e){}};
+const metaOf=s=>({id:s.id,name:s.info.name||'',call:s.info.call||'',major:s.major,type:s.type,status:s.status,contact:s.contact,consult:s.consult,ex:s.ex?1:0,updated:Date.now()});
+function putStu(s){localStorage.setItem(SPRE+s.id,JSON.stringify(s));const a=loadIdx(),i=a.findIndex(x=>x.id===s.id),m=metaOf(s);if(i<0)a.push(m);else a[i]=m;saveIdx(a)}
+function loadStu(id){try{const r=localStorage.getItem(SPRE+id);if(r){const o=clean(JSON.parse(r));o.id=id;return o}}catch(e){}return null}
+const keepMeta=fn=>{const k={};META.forEach(f=>k[f]=JSON.parse(JSON.stringify(S[f]??null)));fn();META.forEach(f=>{if(k[f]!=null)S[f]=k[f]})};
+const dd=v=>{if(!v)return null;const [y,m,d]=v.split('-').map(Number);const t=new Date(y,m-1,d),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// 예전 버전(학과×유형마다 한 명) 자료를 학생 목록으로 옮깁니다. 예전 자료는 지우지 않습니다.
+function migrateOld(){try{if(localStorage.getItem('sbs-cb-migrated'))return;
+  for(const m of Object.keys(MAJ))for(const t of ['job','ipsi']){const r=localStorage.getItem(skey(m,t));if(!r)continue;let o;try{o=clean(Object.assign(JSON.parse(r),{type:t,major:m}))}catch(e){continue}
+    if(!o.info.name&&!o.segs.length)continue;o.id='st_'+uid();o.status='prep';o.ex=o.info.mentor==='한서준'?1:0;putStu(o)}
+  localStorage.setItem('sbs-cb-migrated','1')}catch(e){}}
+function newStudent(o){const s=fresh(o.type,o.major);s.id='st_'+uid();s.status='prep';s.info.name=o.name;s.info.call=o.call||'';s.contact=o.contact||'';s.consult=o.consult||'';s.info.date=o.consult||'';
+  try{s.info.mentor=localStorage.getItem(KEYB+'-mentor')||''}catch(e){}putStu(s);return s}
+function openStudent(id,scr){const s=loadStu(id);if(!s){toast('학생 자료를 찾지 못했습니다');return}S=s;CUR=null;renderAll();setMode(scr||(S.status==='prep'?'prep':'finish'))}
+const markSent=()=>{if(S.status==='done'){S.status='sent';save();renderStuBar()}};
+
+// 화면 전환: list · prep · finish · all · deck (consult는 상담 화면을 엽니다)
+let SCR='list';
+function setMode(m){
+  if(m==='consult'){openPres();return}
+  if(m!=='list'&&!S.id)m='list';
+  SCR=['list','prep','finish','all','deck'].includes(m)?m:'list';MODE=SCR==='deck'?'deck':'form';
+  document.body.dataset.scr=SCR;document.body.classList.toggle('deck',SCR==='deck');document.body.classList.toggle('lst',SCR==='list');
+  $('deckView').hidden=SCR!=='deck';$('listView').hidden=SCR!=='list';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===SCR));
+  try{localStorage.setItem(KEYB+'-mode',SCR)}catch(e){}closePop();
+  if(SCR==='deck')renderDeck();if(SCR==='list')renderList();if(SCR==='finish')renderFinish();renderStuBar();window.scrollTo(0,0)}
+function renderStuBar(){if(!S.id){$('stuName').textContent='';return}const dc=dd(S.consult);$('stuName').innerHTML=`${esc(S.info.name||'(이름 없음)')}<span class="note">${dc==null?'':dc===0?'오늘 상담':dc>0?'D-'+dc:'상담일 '+(-dc)+'일 지남'}</span>`;$('stuStatus').value=S.status}
+function renderPrep(){$('ckGrid').innerHTML=S.checks.map((c,i)=>`<input aria-label="꼭 확인할 것 ${i+1}" data-p="checks.${i}" value="${esc(c)}" placeholder="${['예) 작업물을 가져올 수 있는지','예) 보호자와 함께 결정하는지','예) 퇴사 계획이 있는지'][i]}">`).join('')}
+function renderFinish(){const P=pageList().filter(p=>!p[1]);const ck=S.checks.map((t,i)=>t.trim()?`<li>${S.checked[i]?'✓':'☐'} ${esc(t)}</li>`:'').join('');
+  $('finBox').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><b>발송용 장 중 남은 곳 ${P.length}개</b><div class="row"><button class="btn sm" type="button" data-fin="print">출력 (인쇄용)</button><button class="btn sm" type="button" data-fin="pdf">PDF 파일</button><button class="btn sm" type="button" data-fin="link">링크</button></div></div>${P.length?`<ul class="finl">${P.map(p=>`<li data-mid="${esc(p[3])}" title="눌러서 채우러 가기">${esc(p[0])}${p[2]?` — <span class="note">${esc(p[2])}</span>`:''}</li>`).join('')}</ul>`:'<div class="note" style="color:var(--ok)">발송용 장이 모두 채워졌습니다 · 보내기 전에 미리보기로 한 번 확인하세요</div>'}${ck?`<div class="cgt" style="margin-top:10px">상담에서 확인하기로 한 것</div><ul class="finl">${ck}</ul>`:''}`}
+$('finBox').addEventListener('click',e=>{const b=e.target.closest('[data-fin]');if(b){const a=b.dataset.fin;if(a==='link')makeLink();else makePdf(a==='print');return}const li=e.target.closest('[data-mid]');if(li){const id=li.dataset.mid,k=id.startsWith('b_')?id.slice(2):'';const sel=JUMP[k];if(!sel){CUR=id;CURPI=0;setMode('deck');return}let el=document.querySelector(sel);if(el&&!el.offsetParent){setMode('all');el=document.querySelector(sel)}if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}});
+const JUMP={cover:'[data-k="copy"]',sum:'#sumGrid',str:'#strGrid',center:'#fxBox',fair:'#fxBox',jobcenter:'#fxBox',jobfair:'#fxBox',benefit:'#fxBox',care:'#fxBox',lounge:'#fxBox',ability:'#axes',fill:'#fillGrid',gantt:'#secG',phases:'#secG',tt:'#ttGrid',study:'[data-k="study.for"]',out:'#outGrid',faq:'#faqGrid',next:'#nextGrid'};
+$('stuStatus').onchange=e=>{S.status=e.target.value;save();renderStuBar()};
+$('bList').onclick=()=>{save();setMode('list')};
+
+// 학생 목록
+let LF='all';
+function renderList(){const a=loadIdx(),cnt={all:a.length,prep:0,done:0,sent:0};a.forEach(x=>cnt[x.status]=(cnt[x.status]||0)+1);
+  $('lfTabs').innerHTML=['all','prep','done','sent'].map(k=>`<button type="button" class="chip" data-lf="${k}" aria-pressed="${LF===k}">${k==='all'?'전체':STAT[k]} ${cnt[k]||0}</button>`).join('');
+  const rows=a.filter(x=>LF==='all'||x.status===LF).sort((p,q)=>{const sp=p.status==='sent'?1:0,sq=q.status==='sent'?1:0;if(sp!==sq)return sp-sq;const dp=dd(p.consult),dq=dd(q.consult);if(dp==null&&dq==null)return q.updated-p.updated;if(dp==null)return 1;if(dq==null)return -1;return dp-dq});
+  $('lRows').innerHTML=rows.length?rows.map(x=>{const dc=dd(x.consult),dk=dd(x.contact);const when=dc==null?'<span class="note">상담일 미정</span>':dc===0?'<span class="today">오늘 상담</span>':dc>0?`<span>D-${dc}</span>`:`<span class="past">상담일 ${-dc}일 지남</span>`;
+    const stale=x.status==='prep'&&dk!=null&&-dk>=7?`<span class="stale">컨텍 후 ${-dk}일 · 달라진 점 확인</span>`:'';const st=STAT[x.status]?x.status:'prep';
+    return `<li class="lrow" data-sid="${esc(x.id)}"><div class="lmain"><b>${esc(x.name||'(이름 없음)')}${x.ex?' <span class="tagf">예시</span>':''}</b><span class="note">${esc((MAJ[x.major]||MAJ.game).l)} · ${x.type==='ipsi'?'진학':'취업'}${x.contact?' · 컨텍 '+esc(x.contact.slice(5).replace('-','/')):''}</span></div><div class="lwhen">${when}${stale}</div><span class="badge b-${st}">${STAT[st]}</span><div class="lact"><button class="btn sm" type="button" data-lo="${esc(x.id)}">열기</button><button class="btn sm" type="button" data-lc="${esc(x.id)}">상담 시작</button><button class="btn sm" type="button" data-ld="${esc(x.id)}" style="color:var(--warn)">삭제</button></div></li>`}).join('')
+    :`<li class="note" style="padding:28px;text-align:center;list-style:none">${a.length?'이 상태의 학생이 없습니다':'아직 학생이 없습니다 · 컨텍한 학생을 ‘+ 새 학생’으로 추가하세요'}</li>`}
+$('listView').addEventListener('click',e=>{const b=e.target.closest('button');
+  if(b&&b.dataset.lf){LF=b.dataset.lf;renderList();return}
+  if(b&&b.dataset.lo){openStudent(b.dataset.lo);return}
+  if(b&&b.dataset.lc){openStudent(b.dataset.lc,'prep');openPres();return}
+  if(b&&b.dataset.ld){const id=b.dataset.ld;if(!arm('ld'+id,'한 번 더 누르면 이 학생 자료를 지웁니다 (되돌릴 수 없음)'))return;try{localStorage.removeItem(SPRE+id)}catch(x){}saveIdx(loadIdx().filter(x=>x.id!==id));if(S.id===id){S=fresh('job','game');try{localStorage.removeItem(KEYB+'-cur')}catch(x){}}renderList();toast('지웠습니다');return}
+  if(b&&b.id==='bNew'){openNew();return}
+  const li=e.target.closest('[data-sid]');if(li&&!b)openStudent(li.dataset.sid)});
+let NM='game',NT='job';
+function openNew(){NM=S.major||'game';NT=S.type||'job';$('nName').value='';$('nCall').value='';$('nContact').value=today();$('nConsult').value='';syncNew();$('newBox').classList.add('on');$('nName').focus()}
+const syncNew=()=>{document.querySelectorAll('[data-nm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nm===NM));document.querySelectorAll('[data-nt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nt===NT))};
+$('newBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nm){NM=b.dataset.nm;syncNew()}else if(b.dataset.nt){NT=b.dataset.nt;syncNew()}else if(b.id==='nCancel')$('newBox').classList.remove('on');
+  else if(b.id==='nGo'){const name=$('nName').value.trim();if(!name){toast('학생 이름을 넣어 주세요');$('nName').focus();return}save();S=newStudent({name,call:$('nCall').value.trim(),major:NM,type:NT,contact:$('nContact').value,consult:$('nConsult').value});$('newBox').classList.remove('on');CUR=null;renderAll();setMode('prep');toast('준비를 시작합니다 · 인트라넷 컨텍 내용을 보고 정리하세요')}});
+$('newBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing)$('nGo').click()});
+
+// 상담 화면 (발표 + 멘토 메모 + 학생 화면 분리)
+let PRES=null,CLEANR=false,_pt=null;
+const bc=('BroadcastChannel' in window)?new BroadcastChannel('sbs-cb-present'):null;
+const bcPost=m=>{try{bc&&bc.postMessage(m)}catch(e){}};
+function presPages(){CLEANR=true;try{return deckPages(false,'c')}finally{CLEANR=false}}
+function openPres(){if(!S.id)return;save();const pages=presPages();if(!pages.length){toast('상담 화면에 넣은 장이 없습니다 · 슬라이드 편집에서 넣어 주세요');return}
+  PRES={pages,i:0};$('pres').hidden=false;$('pres').classList.remove('nonotes');document.body.classList.add('presing');$('presTitle').textContent=`${S.info.name||''} 상담`;presShow(true);$('presStage').focus()}
+function closePres(){if(!PRES)return;PRES=null;$('pres').hidden=true;document.body.classList.remove('presing');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});bcPost({id:S.id,close:1});renderAll();setMode(SCR)}
+function presShow(notes){const P=PRES;if(!P)return;if(P.i>=P.pages.length)P.i=P.pages.length-1;if(P.i<0)P.i=0;const p=P.pages[P.i];
+  CLEANR=true;try{mountPages($('presStage'),[p],false)}finally{CLEANR=false}presFit();
+  $('presCount').textContent=`${P.i+1} / ${P.pages.length}`;$('presPrev').disabled=!P.i;$('presNext').disabled=P.i>=P.pages.length-1;
+  if(notes)renderNotes(p);bcPost({id:S.id,i:P.i,ts:Date.now()})}
+function presGo(d){if(!PRES)return;const n=Math.max(0,Math.min(PRES.pages.length-1,PRES.i+d));if(n===PRES.i)return;PRES.i=n;presShow(true)}
+function presFit(){const st=$('presStage'),s=st.querySelector('.slide');if(!s)return;const W=st.clientWidth,H=st.clientHeight,k=Math.min(W/1280,H/720);s.style.transform=`translate(${(W-1280*k)/2}px,${(H-720*k)/2}px) scale(${k})`}
+new ResizeObserver(presFit).observe($('presStage'));
+function renderNotes(p){const k=p.d.t==='b'?p.d.k:'';
+  let h=`<div class="row" style="justify-content:space-between;align-items:baseline"><b>${esc(dName(p.d))}</b><span class="note">멘토만 보는 메모 · N 키로 숨김</span></div>`;
+  const ck=S.checks.map((t,i)=>t.trim()?`<label class="nck"><input type="checkbox" data-nck="${i}" ${S.checked[i]?'checked':''}><span>${esc(t)}</span></label>`:'').join('');
+  h+=`<div class="ntb"><div class="cgt">상담에서 꼭 확인할 것</div>${ck||'<span class="note">① 준비에서 적어 두면 여기에 나옵니다</span>'}</div>`;
+  if(k==='cover'){const dk=dd(S.contact);if(dk!=null&&-dk>=7)h+=`<div class="ntb"><div class="cgt">컨텍 후 ${-dk}일 — 달라진 점부터 확인</div>${[['goal','목표가 그대로인가요?'],['life','생활(학교·직장)이 그대로인가요?'],['time','가능한 시간이 그대로인가요?']].map(([f,q])=>`<label class="nck"><input type="checkbox" data-nrc="${f}" ${S.recheck[f]?'checked':''}><span>${q}</span></label>`).join('')}<span class="note">바뀐 점은 상담 정리 장에서 바로 고치세요</span></div>`;
+    if(S.memo.trim())h+=`<div class="ntb"><div class="cgt">컨텍 메모</div><div class="nmemo">${esc(S.memo)}</div></div>`}
+  else if(k==='sum'){const em=SUMLAB[S.type].filter(([f])=>!String(S.sum[f+'_t']||'').trim());h+=`<div class="ntb"><div class="cgt">${em.length?'비어 있는 칸 — 물어보고 바로 적기':'상담 정리 4칸이 채워져 있습니다'}</div>${em.map(([f,l])=>`<label>${SUMQ[S.type][f][0]}<input data-p="sum.${f}_t" placeholder="${esc(SUMQ[S.type][f][1])}"></label>`).join('')}<label>“왜 지금 배우려고 해요? 이유 세 가지만”<input data-k="sum.why" value="${esc(S.sum.why)}" placeholder="① ___ ② ___ ③ ___"></label></div>`}
+  else if(k==='str')h+=`<div class="ntb"><div class="cgt">함께 찾은 강점 바로 적기</div>${S.strengths.map((s,i)=>`<label>${i?'“꾸준히 해 온 것이 있어요?”':'“요즘 가장 재밌게 하고 있는 게 뭐예요?”'}<input data-p="strengths.${i}.t" value="${esc(s.t)}" placeholder="강점 ${i+1} 한 단어"><input data-p="strengths.${i}.d" value="${esc(s.d)}" placeholder="근거 한 줄"></label>`).join('')}</div>`;
+  else if(k==='ability'){const a=axisSet();h+=`<div class="ntb"><div class="cgt">작업물을 함께 보고 지금 단계 고르기</div>${a.axes.map((x,i)=>`<div class="nax"><span>${esc(x)} <span class="note">목표 ${LV[a.target[i]]}</span></span><div class="seg">${[1,2,3,4].map(v=>`<button type="button" data-pax="${i}" data-v="${v}" aria-pressed="${S.cur[i]===v}" class="${a.target[i]===v?'goal':''}">${LV[v]}</button>`).join('')}</div></div>`).join('')}</div>`}
+  else if(k==='faq')h+=`<div class="ntb"><div class="cgt">예상 걱정</div><span class="note">실제로 나온 걱정과 답은 ③ 마무리에서 고치세요</span></div>`;
+  else if(k==='next')h+=`<div class="ntb"><div class="cgt">오늘 정한 다음 단계</div>${S.next.map((n,i)=>`<input data-p="next.${i}.t" value="${esc(n.t)}" placeholder="할 일 ${i+1}">`).join('')}</div>`;
+  $('presNotes').innerHTML=h}
+$('presNotes').addEventListener('input',()=>{clearTimeout(_pt);_pt=setTimeout(()=>{if(!PRES)return;PRES.pages=presPages();presShow(false)},350)});
+$('presNotes').addEventListener('change',e=>{const t=e.target;if(t.dataset.nck!=null){S.checked[+t.dataset.nck]=t.checked;save()}else if(t.dataset.nrc){if(t.checked)S.recheck[t.dataset.nrc]=true;else delete S.recheck[t.dataset.nrc];save()}});
+$('presNotes').addEventListener('click',e=>{const b=e.target.closest('[data-pax]');if(!b)return;S.cur[+b.dataset.pax]=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));soft();PRES.pages=presPages();presShow(false)});
+$('presStage').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();presGo(e.clientX<r.left+r.width*.3?-1:1)});
+$('presPrev').onclick=()=>presGo(-1);$('presNext').onclick=()=>presGo(1);
+$('presNoteBtn').onclick=()=>{$('pres').classList.toggle('nonotes');$('presNoteBtn').textContent=$('pres').classList.contains('nonotes')?'메모 보기 (N)':'메모 숨기기 (N)';requestAnimationFrame(presFit)};
+$('presFull').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else $('pres').requestFullscreen&&$('pres').requestFullscreen().catch(()=>{})};
+$('presPop').onclick=()=>{save();const w=window.open(location.pathname+'#present='+encodeURIComponent(S.id),'sbs-present','width=1280,height=760');if(!w){toast('팝업이 막혔습니다 · 주소창 오른쪽의 팝업 허용을 눌러 주세요');return}toast('학생 화면을 열었습니다 · 그 창을 모니터로 옮기고 더블클릭하면 전체 화면');$('pres').classList.remove('nonotes');requestAnimationFrame(presFit)};
+$('presClose').onclick=closePres;
+$('presEnd').onclick=()=>{if(S.status==='prep')S.status='done';save();closePres();setMode('finish');toast('상담 완료로 표시했습니다 · 남은 칸을 채우고 보내세요')};
+document.addEventListener('keydown',e=>{if(!PRES||(e.target.closest&&e.target.closest('input,textarea,select')))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();presGo(1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();presGo(-1)}
+  else if(e.key==='n'||e.key==='N')$('presNoteBtn').click();else if(e.key==='Escape'&&!document.fullscreenElement)closePres()});
+if(bc)bc.onmessage=e=>{const m=e.data||{};if(m.hello&&PRES&&m.id===S.id)bcPost({id:S.id,i:PRES.i,ts:Date.now()})};
+// 학생 화면 창 (#present=학생번호): 슬라이드만 보여 주고, 멘토 창의 넘김을 따라갑니다
+async function presentMode(id){VIEW=true;document.body.classList.add('viewer','present');await loadImgs();let cur=0;
+  const fitP=()=>{const s=$('presentOnly').querySelector('.slide');if(!s)return;const W=innerWidth,H=innerHeight,k=Math.min(W/1280,H/720);s.style.transform=`translate(${(W-1280*k)/2}px,${(H-720*k)/2}px) scale(${k})`};
+  const show=i=>{const s=loadStu(id);if(!s){$('presentOnly').innerHTML='<div class="thx" style="height:100vh;font-size:20px">자료를 찾지 못했습니다</div>';return}S=s;const pages=deckPages(false,'c');const p=pages[Math.max(0,Math.min(pages.length-1,i))];if(!p)return;mountPages($('presentOnly'),[p],false);fitP();document.title=(S.info.name||'')+' 상담'};
+  addEventListener('resize',fitP);
+  if(bc){bc.onmessage=e=>{const m=e.data||{};if(m.id!==id)return;if(m.close){$('presentOnly').innerHTML='<div class="thx" style="height:100vh;font-size:20px">상담 화면이 닫혔습니다</div>';return}if(typeof m.i==='number'){cur=m.i;show(cur)}};bc.postMessage({hello:1,id})}
+  show(0);$('presentOnly').addEventListener('dblclick',()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else d.requestFullscreen&&d.requestFullscreen().catch(()=>{})})}
+
+const vm=(location.hash||'').match(/^#d=([zp][A-Za-z0-9_-]+)$/),pm=(location.hash||'').match(/^#present=([\w-]{4,40})$/);
 (async()=>{
   if(vm){viewerMode(vm[1]);return}
+  if(pm){presentMode(pm[1]);return}
   await loadImgs();
-  // 예시는 처음 연 브라우저에서 한 번만 채웁니다 (새로고침해도 쓰던 내용을 덮지 않음)
   let seen=true;try{seen=!!localStorage.getItem(KEYB+'-seen')||!!localStorage.getItem(KEYB+'-help')||Object.keys(localStorage).some(k=>k.startsWith(KEYB+'-')&&!/-(last|lastm|mode)$/.test(k))}catch(e){}
-  if(!seen&&!S.info.name&&!S.segs.length){if(S.type==='ipsi')exA();else exB()}
+  migrateOld();
+  // 처음 연 브라우저에는 예시 학생 한 명을 넣어 둡니다 (새로고침해도 다시 넣지 않음)
+  if(!seen&&!loadIdx().length){exB();S.id='st_'+uid();S.status='prep';S.ex=1;S.contact=today();try{putStu(S)}catch(e){}}
   try{localStorage.setItem(KEYB+'-seen','1');if(!localStorage.getItem(KEYB+'-help'))setTimeout(openHelp,300)}catch(e){}
-  migrateImgs();renderAll();let m='form';try{m=localStorage.getItem(KEYB+'-mode')||'form'}catch(e){}setMode(m);
+  let cur=null;try{cur=localStorage.getItem(KEYB+'-cur')}catch(e){}
+  const st=cur&&loadStu(cur);S=st||fresh('job','game');
+  migrateImgs();renderAll();let m='list';try{m=localStorage.getItem(KEYB+'-mode')||'list'}catch(e){}if(!S.id||m==='form')m='list';setMode(m);
 })();
 }
 </script>

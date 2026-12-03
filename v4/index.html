@@ -890,74 +890,87 @@ function exB(){S=blank();Object.assign(S,{type:'job',dept:'gfx',dur:12,weekly:'�
  copy:'퇴근 후 두 시간이,\n[3D 모델러]의\n첫 경력이 되도록',sub:'준호님의 캐릭터가 게임 엔진 안에서 움직이는 날까지 — 12개월',
  faq:[0,1,2].map(i=>({q:FAQ_BANK.job[i][0],a:FAQ_BANK.job[i][1]})),next:[{t:'목표 회사 3곳 정하기',d:'서브컬처 게임사 중심으로'},{t:'12월 저녁반 자리 확보',d:'정원 10~15명'},{t:'개강 전 사전 과제',d:'블렌더 작업물 정리해 오기'},{t:'퇴사 시점 결정 보류',d:'9개월 차 진도 보고 함께 판단'}],nextTitle:'퇴근 후 첫 수업까지, 이렇게 준비해요',until:'첫 출근'});
  S.ib={note:'상담에서 준호님이 가장 오래 이야기한 건 혼자 만든 블렌더 캐릭터였습니다. 이 꾸준함이 1년을 버티는 힘이 됩니다.'};S.study={for:'체크포인트마다 결과물을 멘토와 점검하고, 야근으로 빠진 진도는 보충 수업으로 채웁니다.'};S.tt={blocks:[{days:[0,1,2,3,4],s:9,e:18,kind:'work',label:'회사'},{days:[0,2,4],s:19,e:22,kind:'class',label:'3D 수업'},{days:[5],s:10,e:14,kind:'hw',label:'주말 과제'},{days:[6],s:14,e:16,kind:'hw',label:'복습'}],opts:[{on:true,l:'평일 저녁반',t:'월·수·금 19:00–22:00'},{on:false,l:'주말반',t:'토 10:00–17:00'},{on:true,l:'온라인 보충',t:'놓친 수업 녹화 강의'}],note:'야근·마감 주간에는 놓친 수업을 보충 수업으로 채우고, 주말 과제로 진도를 맞춥니다.'};S.tofill=[{t:'미술 기본기',d:'형태를 보는 눈이 아직 부족합니다',seg:S.segs[0].id},{t:'캐릭터 제작 전 과정',d:'텍스처·스컬핑·리토폴로지 경험이 없습니다',seg:S.segs[3].id},{t:'협업 경험',d:'게임 개발 팀 작업을 해 본 적이 없습니다',seg:S.segs[4].id}]}
-const LOGKEYS=[['contact',/컨텍자/],['check',/본인확인|문의\s*여부/],['now',/현재\s*상황/],['why',/계기/],['when',/싶은\s*시기|희망\s*시기|수강\s*시기/],['exp',/경험/],['live',/거주/],['sched',/스케[줄쥴]|가용/],['plan',/상담\s*명분|상담\s*일정/],['with',/지인/],['etc',/이외/],['fee',/수강료/],['tt',/시간표/],['note',/특이\s*사항/],['call',/통화/],['db',/DB/]];
-function parseLog(txt){const o={};let cur=null;String(txt||'').split(/\r?\n/).forEach(raw=>{const line=raw.replace(/ /g,' ');const t=line.trim();if(!t)return;
-  if(!/^[-•·\[]/.test(t)){const m=t.match(/^\*{0,2}\s*([^:：]{1,40}?)\s*[:：]\s*(.*)$/);if(m){const k=LOGKEYS.find(([,re])=>re.test(m[1]));if(k){cur=k[0];o[cur]=(o[cur]?o[cur]+'\n':'')+(m[2]||'').trim();return}}}
+const LOGKEYS=[['contact',/컨텍자|상담자/],['check',/본인확인|문의\s*여부/],['job',/^직업|^신분|^소속/],['age',/^나이|^연령/],['now',/현재\s*상황/],['work',/직장|경력/],['reflect',/반성|고칠\s*점/],['praise',/칭찬/],['phone',/번호|연락처/],['promo',/프로모션/],['payer',/결제권자|완납/],['extra',/추가\s*등록|가망/],['pers',/성격|성향/],['goal',/수강\s*목적|^목표/],['want',/희망\s*과정|관심.*과정/],['why',/계기/],['when',/개강\s*시기|싶은\s*시기|희망\s*시기|수강\s*시기/],['time',/희망\s*타임|희망\s*시간/],['exp',/경험/],['live',/거주/],['sched',/스케[줄쥴]|가용/],['plan',/상담\s*명분|상담\s*일정/],['with',/지인/],['etc',/이외/],['fee',/수강료|예산/],['tt',/시간표/],['note',/특이\s*사항/],['call',/통화/],['db',/DB/]];
+function parseLog(txt){const o={};let cur=null;String(txt||'').split(/\r?\n/).forEach(raw=>{const t=raw.replace(/ /g,' ').trim();if(!t)return;
+  if(!/^[-•·\[]/.test(t)){const m=t.match(/^(\*{0,2})\s*([^:：]{1,40}?)\s*[:：]\s*(.*)$/);if(m){const k=LOGKEYS.find(([,re])=>re.test(m[2]));if(k){cur=k[0];o[cur]=(o[cur]?o[cur]+'\n':'')+(m[3]||'').trim();return}if(m[1]){cur='x';o.x=(o.x?o.x+'\n':'')+(m[3]||'');return}}}
   if(/^◆|^\[정보파악\]/.test(t))return;if(cur)o[cur]=(o[cur]?o[cur]+'\n':'')+t.replace(/^[-•·]\s*/,'')});
-  Object.keys(o).forEach(k=>o[k]=o[k].replace(/^\n+|\n+$/g,''));return o}
+  Object.keys(o).forEach(k=>o[k]=o[k].replace(/^\n+|\n+$/g,''));delete o.x;return o}
 const isNo=v=>!v||/^\s*(x|X|없음|무|미정|모름|-|없다)\s*\.?\s*$/.test(v);
 const SENS=/부상|수술|수전증|건강|병원|치료|질환|통증|회복|아프|아파|진단|복용|장애|우울|불안|공황|사회복무|공익|병역|복무|군\s?면제/;
-const INTERNAL=/확인\s?필요|확인\s?예정|추가\s?확인|상담\s?시\s|상담\s?전|준비\s?필요|안내\s?필요|라포|칭찬|맛집|DB|결제권자|예산|수강료|카카오톡|카톡|전달받은|조율\s?필요|외부\s?반출|컨택|컨텍/;
-const NEG=/없음|없다|못함|못했|못하|부족|어려움|어렵|걱정|부담/;
+const INTERNAL=/확인\s?필요|확인\s?예정|미확인|추가\s?확인|확인해야|상담\s?시\s|상담\s?전|준비\s?필요|안내\s?필요|안내\s?예정|받을\s?예정|라포|칭찬|맛집|DB|결제권자|예산|수강료|할인|카카오톡|카톡|전달받은|조율\s?필요|외부\s?반출|컨택|컨텍|번호|연락처|성명|신분증|체크리스트|프로모션|발송|AI\s?추천|통화/;
+const PARENT=/어머님|아버님|부모님|어머니|아버지|엄마|아빠|보호자|(^|\s)(아들|딸)(이|은|는|의|을|를|에게|도)?(\s|$)/;
+const NEG=/없음|없다|없이|못함|못했|못하|부족|어려움|어렵|걱정|부담|맞지\s?않|중단|그만/;
 const lines=t=>String(t||'').split(/\n/).map(x=>x.trim()).filter(x=>x.length>1);
-const sents=t=>lines(t).flatMap(x=>x.split(/(?<=[.!?。])\s+|(?<=함|음|임|됨)\s*[.,]\s+/)).map(x=>x.trim().replace(/\s+/g,' ')).filter(x=>x.length>1);
-const okLine=x=>!SENS.test(x)&&!INTERNAL.test(x);
-const tidy=x=>x.replace(/^(중|고)\s?[1-3]\s*(학생)?\s*/,'').replace(/^본인이\s*/,'').replace(/디드/g,'디지털드로잉').replace(/해본/g,'해 본').replace(/([가-힣])(보는|경험은|경험이|경험)(?=[\s가-힣])/g,'$1 $2').replace(/보는건/g,'보는 건').replace(/어느정도/g,'어느 정도').replace(/[?？]+/g,'').replace(/\s*[.。]$/,'').trim();
+const sents=t=>lines(t).flatMap(x=>x.split(/(?<=[.!?。])\s+|(?<=함|음|임|됨)\s*[.,]\s*/)).map(x=>x.trim().replace(/\s+/g,' ').replace(/[.。]$/,'')).filter(x=>x.length>1);
+const unwrap=x=>x.replace(/^(어머님|아버님|부모님|어머니|아버지|보호자)(에\s?따르면|께서는?|은|는|이|가)\s*/,'');
+const okLine=x=>!SENS.test(x)&&!INTERNAL.test(x)&&!PARENT.test(x);
+const tidy=x=>x.replace(/^(중|고)\s?[1-3]\s*(학생)?\s*/,'').replace(/^본인(이|의)\s*/,'').replace(/디드/g,'디지털드로잉').replace(/해본/g,'해 본').replace(/([가-힣])(보는|경험은|경험이|경험)(?=[\s가-힣])/g,'$1 $2').replace(/보는건/g,'보는 건').replace(/어느정도/g,'어느 정도').replace(/널널함?/g,'여유 있음').replace(/[?？]+/g,'').replace(/\s*[.。]$/,'').replace(/\s{2,}/g,' ').trim();
 const short=(x,n)=>x.length>n?x.slice(0,n).replace(/[\s,·]+\S*$/,'')+'…':x;
 function analyzeLog(o){
-  const all=Object.entries(o).filter(([k])=>!['fee','call','db','contact','check'].includes(k)).map(([,v])=>v).join('\n');const R={f:{},tips:[],str:[],prep:[]};
-  const g=all.match(/(중|고)\s?([1-3])(?!\d)|(중학교|고등학교)\s?([1-3])\s?학년|N수|재수|삼수|대학생|대학교\s?[1-4]\s?학년|대졸|직장인|휴학|구직|취준|취업\s?준비|군\s?전역|제대/);
+  const skip=['fee','call','db','contact','check','reflect','praise','phone','promo','payer','extra'];
+  const all=Object.entries(o).filter(([k])=>!skip.includes(k)).map(([,v])=>v).join('\n');const R={f:{},tips:[],str:[],prep:[]};
+  const g=all.match(/(중|고)\s?([1-3])(?!\d)|(중학교|고등학교)\s?([1-3])\s?학년|N수|재수|삼수|대학생|대학교\s?[1-4]\s?학년|대졸|직장인|휴학|미취업|구직|취준|취업\s?준비|군\s?전역|제대/);
   let grade='';if(g){if(g[1])grade=g[1]+g[2];else if(g[3])grade=(g[3][0]==='중'?'중':'고')+g[4];else grade=g[0].replace(/\s/g,'')}
+  grade=grade.replace(/^미취업$|^취준$|^취업준비$/,'구직 중');
   R.grade=grade;R.suggest=/^중|^고|N수|재수|삼수/.test(grade)?'ipsi':grade?'job':(/데뷔|취업|이직/.test(all)&&S.type==='ipsi'?'job':'');
   const cnt=re=>(all.match(re)||[]).length;const mh=[['novel',cnt(/웹소설|문예/g)],['webtoon',cnt(/웹툰|만화|디드|디지털\s?드로잉/g)],['game',cnt(/게임|원화|3D|모델링|유니티|언리얼/g)]].filter(x=>x[1]).sort((p,q)=>q[1]-p[1]);R.majors=mh.map(x=>x[0]);
   // 거주 · 스케줄
   const lv=lines(o.live).filter(x=>!SENS.test(x));const lp=(lv[0]||'').split(/[,\/·]/).map(x=>x.trim()).filter(Boolean);
   const home=(lp[0]||'').replace(/\s*(에\s?)?거주(\s?중)?\s*[.。]?$/,'').replace(/^현재\s*/,'').trim();
-  const schedL=[...lp.slice(1),...lines(o.sched)].filter(okLine).filter(x=>!NEG.test(x));const sched=(schedL.find(x=>/가능/.test(x))||schedL[0]||'');
-  const far=home&&!/광주/.test(home);const age=(all.match(/(\d{2})\s?(살|세)(?!대)/)||[])[0]||'';const remote=/디스코드|비대면|줌|zoom|온라인/i.test(all);
-  if(grade||home||age){R.f['sum.life_t']=[[age,grade?(grade.length<=2&&/^[중고]/.test(grade)?grade+' 학생':grade):''].filter(Boolean).join(' '),short(home,20)+(!grade&&!age&&home?' 거주':'')].filter(Boolean).join(' · ')}
+  const schedL=[...lp.slice(1),...sents(o.sched)].filter(okLine).filter(x=>!NEG.test(x));const sched=(schedL.find(x=>/가능|여유|널널/.test(x))||schedL[0]||'');
+  const far=home&&!/광주/.test(home);const age=((o.age||'').match(/\d{2}\s?(살|세)/)||all.match(/(\d{2})\s?(살|세)(?!대)/)||[])[0]||'';const remote=/디스코드|비대면|줌|zoom|온라인/i.test(all);
+  if(grade||home||age){R.f['sum.life_t']=[[age.replace(/\s/g,''),grade?(grade.length<=2&&/^[중고]/.test(grade)?grade+' 학생':grade):''].filter(Boolean).join(' '),short(home,20)+(!grade&&!age&&home?' 거주':'')].filter(Boolean).join(' · ')}
   {const ld=[sched?tidy(sched):'',far?`${home} 거주${remote?' · 거리 때문에 비대면 상담 진행':''}`:''].filter(Boolean).join(' · ');if(ld)R.f['sum.life_d']=short(ld,70)}
   // 지금까지
   const exp=(o.exp||'').trim();const expL=lines(exp).filter(okLine);
-  const likes=sents([o.etc,o.now].join('\n')).flatMap(x=>x.split(/,\s*(?=[가-힣A-Za-z]+(?:도|는|은)\s)|(?<=이고|하고)\s+/)).filter(x=>/좋아|관심|재밌|재미|즐겨|많이 봄|해봤|해 봤|해본|그려|써봤|써 봤|어느\s?정도/.test(x)&&!/목표/.test(x)&&okLine(x)).map(tidy).filter(Boolean);
+  const src=sents([o.etc,o.now,o.work,o.pers].join('\n')).map(unwrap);
+  const likes=src.flatMap(x=>x.split(/,\s*(?=[가-힣A-Za-z]+(?:도|는|은)\s)|(?<=이고|하고)\s+/)).filter(x=>/좋아|관심|재밌|재미|즐겨|많이 봄|해봤|해 봤|해본|어느\s?정도/.test(x)&&!/목표/.test(x)&&okLine(x)&&!/했으나|었으나/.test(x)).map(tidy).filter(Boolean);
+  const clause=x=>x.split(/(?<=하였으며|했으며|이며|으며|하고)\s|,\s/)[0].replace(/(하였으며|했으며|이며|으며)$/,'').replace(/\s*있음$/,'').trim();
+  const EXRE=/경험|다닌|수강했|배운|작업\s?중|그리고\s?있|연재/;const useEtc=!(exp&&!isNo(exp));const expEtc=useEtc?sents([o.etc,o.now,o.work].join('\n')).map(unwrap).filter(x=>EXRE.test(x)&&okLine(x)&&!/설명|안내|라고|과정이|대상으로/.test(x)).flatMap(x=>x.split(/,\s*|(?<=있으며|있고)\s/)).map(x=>tidy(x).replace(/(있으며|있고)$/,'').replace(/^현재는\s*/,'현재 ').trim()).filter(x=>x&&EXRE.test(x)&&!/없|못/.test(x)):[];
+  const edu=(all.match(/[가-힣]{2,6}대(학교)?\s?[가-힣]{2,10}(학과|과)\s?(졸업|재학|휴학|중퇴)/)||[])[0];const yrs=(all.match(/(\d+)\s?년간?\s?근무/)||[])[1];
   if(exp&&!isNo(exp)&&expL.length){R.f['sum.hist_t']=short(tidy(expL[0]).replace(/^개인적으로\s*/,'').replace(/\s*(을|를)?\s?진행한\s?경험\s?있음$/,' 경험').replace(/\s*경험\s?있음$/,' 경험'),40)}
+  else if(expEtc.length){R.f['sum.hist_t']=short(expEtc[0].replace(/(에|을|를)?\s?(단기간|잠깐)\s?다닌\s?경험(이)?$/,' 단기 수강 경험').replace(/학원 단기/,'학원 단기'),40)}
   else if(exp||likes.length)R.f['sum.hist_t']='배워 본 경험 없음 · 처음 시작';
   const work=(all.match(/작품명\s*[:：]\s*([^\n]+)/)||[])[1],genre=(all.match(/(?:^|\n)\s*-?\s*장르\s*[:：]\s*([^\n]+)/)||[])[1];
-  const clause=x=>x.split(/(?<=하였으며|했으며|이며|으며|하고)\s|,\s/)[0].replace(/(하였으며|했으며|이며|으며)$/,'').replace(/\s*있음$/,'').trim();const ex2=expL.slice(1).filter(x=>!NEG.test(x)).map(tidy).map(clause).filter(Boolean);const histD=[...likes,ex2[0]||'',work?`구상 작품 「${work.trim()}」${genre?'('+genre.trim()+')':''}`:'',...ex2.slice(1)].filter(Boolean);
+  const ex2=expL.slice(1).filter(x=>!NEG.test(x)).map(tidy).map(clause).filter(Boolean);
+  const histD=[...likes,ex2[0]||'',...expEtc.slice(1),work?`구상 작품 「${work.trim()}」${genre?'('+genre.trim()+')':''}`:'',edu||'',yrs?`직장 근무 약 ${yrs}년`:'',...ex2.slice(1)].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
   if(histD.length)R.f['sum.hist_d']=short(histD.slice(0,3).map(x=>/어느 정도$/.test(x)?x+' 함':x).join(' · '),90);
   // 목표
   const lost=/진로.{0,12}(생각\s?안|생각이\s?없|안\s?정|못\s?정|모르|없)|딱히|궁금한\s?게\s?없/.test(all);
   const whyv=(o.why||'').trim();const whyParts=whyv.split(/[\/,·\n]|\s및\s/).map(x=>x.trim()).filter(Boolean);
   const TIME=/\d{4}년|\d{1,2}월|학기|방학|겨울|여름|봄|가을|내년|올해|바로|즉시|미정|개강/;const whyNT=whyParts.filter(x=>!TIME.test(x)&&okLine(x));
+  const goalL=sents(o.goal).map(unwrap).filter(x=>!SENS.test(x)&&!PARENT.test(x));
   const deb=all.match(/(웹툰|웹소설|게임|일러스트|만화)\s?작가로?\s?(?:정식\s?)?데뷔/)||all.match(/(웹툰\s?스튜디오|게임\s?회사|게임사|웹툰\s?회사)\s?취업/);
-  const clauses=sents([o.etc,o.now,o.check].join('\n')).flatMap(x=>x.split(/(?<=이고|하고)\s+|,\s*/));const gs=clauses.find(x=>/목표|되고\s?싶|하고\s?싶/.test(x)&&okLine(x));
+  const clauses=sents([o.etc,o.now,o.check].join('\n')).flatMap(x=>x.split(/(?<=이고|하고)\s+|,\s*/));const gs=clauses.find(x=>/목표이|목표가|목표는|되고\s?싶|하고\s?싶/.test(x)&&okLine(x));
   if(lost){R.f['sum.goal_t']='진로 탐색 중';R.f['sum.goal_d']='아직 정한 진로는 없고, 관련 진학·진로 정보를 먼저 받아 보고 싶어 함'}
-  else{if(deb)R.f['sum.goal_t']=/취업/.test(deb[0])?deb[1].replace(/\s/g,' ')+' 취업':deb[1]+' 작가 데뷔';else if(gs){const gm=gs.match(/(.+?)(?:이|가)\s?목표/);R.f['sum.goal_t']=short(tidy(gm?gm[1]:gs),40)}else if(whyNT[0])R.f['sum.goal_t']=short(tidy(whyNT[0]),40);
+  else if(goalL.length){R.f['sum.goal_t']=short(tidy(goalL[0]),40);const g2=goalL.slice(1).map(tidy).map(x=>x.replace(/(구체적인\s?)?(경로|방향|진로)는\s?미정$/,'경로는 상담에서 함께 정하기로 함'));if(g2[0])R.f['sum.goal_d']=short(g2[0],80)}
+  else{if(deb)R.f['sum.goal_t']=/취업/.test(deb[0])?deb[1]+' 취업':deb[1]+' 작가 데뷔';else if(gs){const gm=gs.match(/(.+?)(?:이|가)\s?목표/);R.f['sum.goal_t']=short(tidy(gm?gm[1]:gs),40)}else if(whyNT[0])R.f['sum.goal_t']=short(tidy(whyNT[0]),40);
     if(whyNT.length===1&&whyNT[0].length<=20){const w=whyNT[0],c=w.charCodeAt(w.length-1);R.f['sum.goal_d']=w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?'을':'를')+' 위해 배우려고 함'}
     else{const wl=lines(o.why).filter(okLine).filter(x=>!NEG.test(x)&&!TIME.test(x));if(wl[0])R.f['sum.goal_d']=short(tidy(wl[0]).replace(/하고자\s?함$/,'하고 싶어 함'),80)}}
   // 수업 조건
-  const whenL=[...lines(o.when),...whyParts.filter(x=>TIME.test(x))].filter(x=>!SENS.test(x));
-  const tbd=whenL.some(x=>/확인\s?예정|조율|확인\s?필요/.test(x));const mm=whenL.join(' ').match(/(\d{4}년\s?)?\d{1,2}월\s?(경|초|중|말|개강)?|미정/);
-  const when=tbd?'수강 시기 상담 후 확정':mm?(mm[0]==='미정'?'수강 시기 미정':mm[0].trim()):'';
+  const whenL=[...lines(o.when),...lines(o.time),...whyParts.filter(x=>TIME.test(x))].filter(x=>!SENS.test(x));
+  const tbd=whenL.some(x=>/확인\s?예정|조율|확인\s?필요/.test(x))||('when' in o&&!lines(o.when).length);const mm=whenL.join(' ').match(/(\d{4}년\s?)?\d{1,2}월\s?(경|초|중|말|개강)?|미정/);
+  const when=tbd?'개강 시기 상담 후 확정':mm?(mm[0]==='미정'?'수강 시기 미정':mm[0].trim()):'';
   const how=remote?'비대면 상담':/방문/.test(all)?'방문 상담':'';
   if(when||how)R.f['sum.cond_t']=[when,how].filter(Boolean).join(' · ');
-  const info=/고교학점제|입시|대학|진학/.test(all)&&/좋다|원함|받아|궁금/.test(all)&&/고교학점제/.test(all);
-  const planL=lines(o.plan).filter(okLine).filter(x=>/함께|하기로/.test(x)).map(tidy).map(x=>x.replace(/설정하기로 함$/,'세우기로 함'));
-  const condD=[info?'고교학점제·대학 진학 정보를 먼저 받아 보기로 함':'',...planL.slice(0,1),/디스코드/.test(all)?'디스코드로 비대면 상담 진행':''].filter(Boolean);
+  const info=/고교학점제/.test(all)&&/좋다|원함|받아|궁금/.test(all);
+  const planL=[...lines(o.plan),...sents(o.etc)].filter(okLine).filter(x=>/함께|하기로/.test(x)&&!/안내|칭찬/.test(x)).map(tidy).map(x=>x.replace(/설정하기로 함$/,'세우기로 함'));
+  const condD=[info?'고교학점제·대학 진학 정보를 먼저 받아 보기로 함':'',/국비/.test(all)?'국비 지원 가능 여부를 먼저 확인하기로 함':'',...planL.slice(0,1),/디스코드/.test(all)?'디스코드로 비대면 상담 진행':''].filter(Boolean);
   if(condD.length)R.f['sum.cond_d']=short(condD.slice(0,2).join(' · '),90);
   if(o.contact)R.contact=lines(o.contact)[0];
-  // 금지 내용이 섞인 값은 버림
-  Object.keys(R.f).forEach(k=>{if(SENS.test(R.f[k]))delete R.f[k]});
+  Object.keys(R.f).forEach(k=>{if(SENS.test(R.f[k])||PARENT.test(R.f[k]))delete R.f[k]});
   // 멘토용: 강점 후보 · 상담 전 확인
-  const SL=[[/애착/,'작품에 대한 애착'],[/관심도가?\s?높|관심이\s?많/,'높은 창작 관심'],[/세계관|스토리\s?(설정|구상)/,'구체적인 세계관 구상'],[/의지/,'배우려는 의지'],[/꾸준|성실/,'꾸준함'],[/디자인에\s?특히|공을\s?들/,'캐릭터 디자인 몰입']];
-  const pool=sents([o.note,o.etc,o.why,o.exp,o.now].join('\n')).filter(x=>okLine(x)&&!NEG.test(x.replace(/의지는\s?있으나.*/,'')));
+  const SL=[[/애착/,'작품에 대한 애착'],[/관심도가?\s?높|관심이\s?많/,'높은 창작 관심'],[/세계관|스토리\s?(설정|구상)/,'구체적인 세계관 구상'],[/자기\s?생각|자기만의|그림체/,'자기만의 그림 세계'],[/꾸준|성실/,'꾸준함'],[/의지/,'배우려는 의지'],[/디자인에\s?특히|공을\s?들/,'캐릭터 디자인 몰입'],[/먼저\s?(그림을\s?)?보여|보여주기\s?시작/,'작품을 보여 주는 용기']];
+  const pool=sents([o.pers,o.note,o.etc,o.why,o.exp,o.now].join('\n')).map(unwrap).flatMap(x=>x.split(/(?<=으며|이며)\s|,\s*(?=과거|최근|그러나)/)).map(x=>x.replace(/(으며|이며)$/,'')).filter(x=>!SENS.test(x)&&!INTERNAL.test(x)&&!PARENT.test(x)&&!NEG.test(x.replace(/의지는\s?있으나.*/,'')));
   SL.forEach(([re,l])=>{if(R.str.length>=3||R.str.some(s=>s.t===l))return;const x=pool.find(y=>re.test(y));if(x)R.str.push({t:l,d:short(tidy(x),70)})});
-  R.prep=lines([o.note,o.plan,o.tt,o.fee,o.sched,o.when].join('\n')).filter(x=>/확인\s?필요|확인\s?예정|준비\s?필요|안내\s?필요|조율\s?필요|확인$/.test(x)).map(tidy).slice(0,5);
-  if(SENS.test(all))R.tips.push('건강·병역 관련 내용은 학생 자료에 자동으로 넣지 않았습니다 · 넣을지는 상담 후 판단해 주세요');
+  R.prep=sents([o.note,o.plan,o.tt,o.fee,o.sched,o.when,o.reflect,o.want,o.etc].join('\n')).filter(x=>/확인\s?필요|확인\s?예정|확인해야|준비\s?필요|안내\s?필요|조율\s?필요|확인$|미확인/.test(x)&&!/번호|연락처|성명/.test(x)).map(tidy).filter((x,i,a)=>a.indexOf(x)===i).slice(0,5);
+  if(SENS.test(Object.values(o).join('\n')))R.tips.push('건강·병역 관련 내용은 학생 자료에 자동으로 넣지 않았습니다 · 넣을지는 상담 후 판단해 주세요');
+  if(PARENT.test(all))R.tips.push('가족·보호자 이야기는 자동으로 넣지 않았습니다'+((/\d{2}\s?(살|세)/.test(age)&&parseInt(age)>=20)||/구직|직장|대학/.test(grade)?' · <b>성인 학생인데 보호자와 통화한 일지</b>입니다 · 본인의 목표와 수강 의사는 상담에서 직접 확인하세요':''));
   if(lost)R.tips.push('진로를 아직 정하지 않은 학생입니다 · “목표” 칸은 상담에서 정해진 방향으로 꼭 다시 써 주세요');
   if(R.suggest&&R.suggest!==S.type)R.tips.push(`${R.grade?R.grade+' 학생이라':'일지 내용상'} <b>${R.suggest==='ipsi'?'진학':'취업'}</b> 유형이 더 맞아 보입니다`);
   if(mh.length&&mh[0][0]!==(S.major||'game'))R.tips.push(`일지에 <b>${MAJ[mh[0][0]].l}</b> 이야기가 가장 많습니다 · 지금은 ${MAJ[S.major||'game'].l} 학과로 작성 중`);
-  if(R.contact)R.tips.push(`담당 멘토가 비어 있으면 컨텍자(${esc(R.contact)})를 넣습니다 · 상담 멘토가 다르면 STEP 1에서 바꿔 주세요`);
+  if(o.extra&&lines(o.extra).length)R.tips.push('추가 등록 가망: '+esc(short(lines(o.extra)[0].replace(/[.。]$/,''),60)));
+  if(R.contact)R.tips.push(`담당 멘토가 비어 있으면 상담·컨텍자(${esc(R.contact)})를 넣습니다 · 상담 멘토가 다르면 STEP 1에서 바꿔 주세요`);
   if(far)R.tips.push(`광주 외 지역(${esc(home)}) 거주 · 통학 시간과 비대면 수업 여부를 상담에서 확인하세요`);
   return R}
 
